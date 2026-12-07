@@ -358,7 +358,7 @@
 
     .filters {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -715,9 +715,6 @@
           <option value="audited_mistake">يوجد أخطاء (بانتظار التعديل)</option>
           <option value="audited_fixed">تم تعديل الأخطاء (جاهز للاعتماد)</option>
           <option value="approved">تم اعتماده</option>
-        </select>
-        <select id="gradeFilter" onchange="renderTable()">
-          <option value="all">جميع المستويات</option>
         </select>
         <select id="auditorFilter" onchange="renderTable()">
           <option value="all">جميع المدققات</option>
@@ -1530,13 +1527,6 @@
       depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
     if (depts.includes(currentDept)) deptSelect.value = currentDept;
 
-    const gradeSelect = document.getElementById("gradeFilter");
-    const currentGrade = gradeSelect.value;
-    const grades = [...new Set(records.map(r => r.grade).filter(Boolean))];
-    gradeSelect.innerHTML = '<option value="all">جميع المستويات</option>' +
-      grades.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
-    if (grades.includes(currentGrade)) gradeSelect.value = currentGrade;
-
     const auditorSelect = document.getElementById("auditorFilter");
     const currentAuditor = auditorSelect.value;
     const auditors = [...new Set(records.map(r => r.auditor).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ar"));
@@ -1549,7 +1539,6 @@
     const search = document.getElementById("searchInput").value.trim().toLowerCase();
     const deptF = document.getElementById("deptFilter").value;
     const statusF = document.getElementById("statusFilter").value;
-    const gradeF = document.getElementById("gradeFilter").value;
     const auditorF = document.getElementById("auditorFilter").value;
 
     const totalCount = records.length;
@@ -1595,7 +1584,6 @@
         const st = getStatus(item);
         if (deptF !== "all" && item.department !== deptF) return false;
         if (statusF !== "all" && st.key !== statusF) return false;
-        if (gradeF !== "all" && item.grade !== gradeF) return false;
         if (auditorF !== "all" && item.auditor !== auditorF) return false;
         if (search) {
           const hay = `${item.grade} ${item.course} ${item.section} ${item.department} ${item.teacher} ${item.auditor} ${item.auditResult} ${item.errorNote}`.toLowerCase();
