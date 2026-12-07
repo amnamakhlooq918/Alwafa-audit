@@ -591,7 +591,7 @@
               <th data-col="grade">المستوى</th>
               <th data-col="course">المقرر</th>
               <th data-col="section">الشعبة</th>
-              <th data-col="department">القسم</th>
+              <th data-col="department">قسم الملف</th>
               <th data-col="teacher">اسم المعلمة</th>
               <th data-col="auditor">المدققة</th>
               <th data-col="fileStatus">حالة الملف (الأخطاء)</th>
@@ -631,7 +631,7 @@
         <label><input type="checkbox" value="grade" checked /> المستوى</label>
         <label><input type="checkbox" value="course" checked /> المقرر</label>
         <label><input type="checkbox" value="section" checked /> الشعبة</label>
-        <label><input type="checkbox" value="department" checked /> القسم</label>
+        <label><input type="checkbox" value="department" checked /> قسم الملف</label>
         <label><input type="checkbox" value="teacher" checked /> اسم المعلمة</label>
         <label><input type="checkbox" value="auditor" checked /> المدققة</label>
         <label><input type="checkbox" value="fileStatus" checked /> حالة الملف (الأخطاء)</label>
@@ -777,8 +777,8 @@
   let isCloudEnabled = false;
   let currentUserKey = null;
   let records = [];
-  const STORAGE_KEY = "alwafa_audit_records_v4";
-  const CODES_STORAGE_KEY = "alwafa_audit_codes_v4";
+  const STORAGE_KEY = "alwafa_audit_records_v5";
+  const CODES_STORAGE_KEY = "alwafa_audit_codes_v5";
   const COLLECTION_NAME = "audit_records";
   const SETTINGS_DOC = "system_settings";
 
@@ -871,8 +871,8 @@
   function getCol(row, candidates) {
     const keys = Object.keys(row);
     for (const cand of candidates) {
-      const target = cand.trim().toLowerCase();
-      const foundKey = keys.find(k => k.trim().toLowerCase() === target);
+      const target = cand.replace(/\s+/g, " ").trim().toLowerCase();
+      const foundKey = keys.find(k => k.replace(/\s+/g, " ").trim().toLowerCase() === target);
       if (foundKey !== undefined && row[foundKey] !== "") {
         return row[foundKey];
       }
@@ -902,17 +902,21 @@
       const rows = XLSX.utils.sheet_to_json(sheet, { defval: "", raw: false });
 
       const mapped = rows
-        .filter(row => Object.values(row).some(v => String(v).trim() !== ""))
+        .filter(row => {
+          const courseVal = String(getCol(row, ["رمز المقرر", "المقرر", "Course"])).trim();
+          const teacherVal = String(getCol(row, ["مدرس المقرر", "اسم المعلمة", "المعلمة", "Teacher"])).trim();
+          return courseVal !== "" || teacherVal !== "";
+        })
         .map((row, idx) => {
           const auditedVal = parseBool(getCol(row, ["تم التدقيق", "مدقق", "Audited"]));
           const approvedVal = auditedVal ? parseBool(getCol(row, ["تم اعتماده؟", "تم اعتماده", "معتمد", "اعتماد التسجيل", "Approved"])) : false;
           return {
             index: idx,
             grade: String(getCol(row, ["المستوى", "الصف", "Grade", "Level"])).trim(),
-            course: String(getCol(row, ["رمز المقرر", "المقرر", "اسم المقرر", "اسم  المقرر", "Course"])).trim(),
+            course: String(getCol(row, ["رمز المقرر", "المقرر", "Course"])).trim(),
             section: String(getCol(row, ["الشعبة", "الصف/الشعبة", "رقم الشعبة", "Section"])).trim(),
-            department: String(getCol(row, ["القسم", "قسم المدققة", "التخصص", "المادة", "Department"])).trim(),
-            teacher: String(getCol(row, ["مدرس المقرر", "المعلمة", "اسم المعلمة", "Teacher"])).trim(),
+            department: String(getCol(row, ["اسم المقرر", "قسم الملف", "القسم", "التخصص", "Department"])).trim(),
+            teacher: String(getCol(row, ["مدرس المقرر", "اسم المعلمة", "المعلمة", "Teacher"])).trim(),
             auditor: String(getCol(row, ["اسم المدققة", "المدققة", "Auditor"])).trim(),
             fileStatus: String(getCol(row, ["حالة الملف", "ملاحظات", "الأخطاء", "File Status"])).trim(),
             ready: parseBool(getCol(row, ["جاهز للتدقيق", "التسليم", "تم التسليم", "جاهز", "Ready"])),
@@ -928,12 +932,9 @@
       const auditedCount = mapped.filter(r => r.audited).length;
       const mistakesCount = mapped.filter(r => hasMistakes(r.fileStatus)).length;
       alert(
-        `تم استيراد ${mapped.length} ملف بنجاح:
-` +
-        `• جاهز للتدقيق: ${readyCount}
-` +
-        `• تم التدقيق: ${auditedCount}
-` +
+        `تم استيراد ${mapped.length} ملف بنجاح:\n` +
+        `• جاهز للتدقيق: ${readyCount}\n` +
+        `• تم التدقيق: ${auditedCount}\n` +
         `• ملفات بها أخطاء/ملاحظات: ${mistakesCount}`
       );
       event.target.value = "";
@@ -1228,42 +1229,29 @@
 
     if (tab === "approval") {
       const list = records.filter(r => r.audited && !r.approved && !hasMistakes(r.fileStatus));
-      text = `السلام عليكم ورحمة الله وبركاته
-` +
-             `تحية طيبة لقسم التسجيل المحترم،
-
-` +
-             `نحيطكم علماً بأن المقررات والشعب التالية قد تم تدقيقها داخلياً وهي سليمة وجاهزة للاعتماد (${today}):
-
-`;
+      text = `السلام عليكم ورحمة الله وبركاته\n` +
+             `تحية طيبة لقسم التسجيل المحترم،\n\n` +
+             `نحيطكم علماً بأن المقررات والشعب التالية قد تم تدقيقها داخلياً وهي سليمة وجاهزة للاعتماد (${today}):\n\n`;
       if (list.length === 0) {
         text += "• لا توجد مقررات جديدة بانتظار الاعتماد حالياً.";
       } else {
         list.forEach((r, i) => {
-          text += `${i + 1}. مقرر *${r.course}* — شعبة *${r.section}* (أ. ${r.teacher})
-`;
+          text += `${i + 1}. مقرر *${r.course}* — شعبة *${r.section}* (أ. ${r.teacher})\n`;
         });
-        text += `
-الإجمالي: ${list.length} شعبة.
-مع خالص الشكر والتقدير — لجنة التدقيق الداخلي`;
+        text += `\nالإجمالي: ${list.length} شعبة.\nمع خالص الشكر والتقدير — لجنة التدقيق الداخلي`;
       }
     } else if (tab === "ready") {
       const list = records.filter(r => r.ready && !r.audited);
-      text = `السلام عليكم ورحمة الله وبركاته
-` +
-             `تحديث ملفات التدقيق الداخلي الجاهزة للتدقيق (${today}):
-
-`;
+      text = `السلام عليكم ورحمة الله وبركاته\n` +
+             `تحديث ملفات التدقيق الداخلي الجاهزة للتدقيق (${today}):\n\n`;
       if (list.length === 0) {
         text += "• لا توجد ملفات معلقة بانتظار التدقيق حالياً.";
       } else {
         list.forEach((r, i) => {
           const aud = r.auditor ? `المدققة: أ. ${r.auditor}` : "بانتظار تعيين مدققة";
-          text += `${i + 1}. مقرر *${r.course}* — شعبة *${r.section}* (المعلمة: أ. ${r.teacher}) | ${aud}
-`;
+          text += `${i + 1}. مقرر *${r.course}* — شعبة *${r.section}* (المعلمة: أ. ${r.teacher}) | ${aud}\n`;
         });
-        text += `
-الإجمالي: ${list.length} ملف جاهز للتدقيق.`;
+        text += `\nالإجمالي: ${list.length} ملف جاهز للتدقيق.`;
       }
     } else if (tab === "auditors") {
       const readyWithAuditor = records.filter(r => r.ready && !r.audited && r.auditor && r.auditor.trim() !== "");
@@ -1274,23 +1262,18 @@
         grouped.get(aud).push(r);
       });
 
-      text = `السلام عليكم ورحمة الله وبركاته
-` +
-             `عزيزاتنا المعلمات الفاضلات، نود إشعاركن بوصول ملفات التدقيق الداخلي المخصصة لكن في الكنترول (${today}):
-
-`;
+      text = `السلام عليكم ورحمة الله وبركاته\n` +
+             `عزيزاتنا المعلمات الفاضلات، نود إشعاركن بوصول ملفات التدقيق الداخلي المخصصة لكن في الكنترول (${today}):\n\n`;
       if (grouped.size === 0) {
         text += "• لا توجد ملفات جاهزة وموزعة على المدققات حالياً.";
       } else {
         let idx = 1;
         grouped.forEach((items, auditorName) => {
           const coursesStr = items.map(x => `${x.course} (شعبة ${x.section})`).join("، ");
-          text += `${idx}. *أ. ${auditorName}* — الملفات: ${coursesStr}
-`;
+          text += `${idx}. *أ. ${auditorName}* — الملفات: ${coursesStr}\n`;
           idx++;
         });
-        text += `
-شاكرين لكن حسن تعاونكن وجهودكن المثمرة.`;
+        text += `\nشاكرين لكن حسن تعاونكن وجهودكن المثمرة.`;
       }
     }
 
@@ -1337,11 +1320,11 @@
     const exportRows = records.map((r, i) => ({
       "م": i + 1,
       "المستوى": r.grade,
-      "المقرر": r.course,
+      "رمز المقرر": r.course,
       "الشعبة": r.section,
-      "القسم": r.department,
-      "اسم المعلمة": r.teacher,
-      "المدققة": r.auditor,
+      "قسم الملف": r.department,
+      "مدرس المقرر": r.teacher,
+      "اسم المدققة": r.auditor,
       "حالة الملف": r.fileStatus,
       "جاهز للتدقيق": r.ready ? "TRUE" : "FALSE",
       "تم التدقيق": r.audited ? "TRUE" : "FALSE",
