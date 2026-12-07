@@ -1,18 +1,4 @@
-import docx
-from docx.shared import Pt, RGBColor
-
-doc = docx.Document()
-
-title = doc.add_heading('AlWafa Internal Audit Tracking Web App — v2 (PDF Customizer + WhatsApp Generator)', level=1)
-title.runs[0].font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
-
-intro = doc.add_paragraph(
-    'الكود أدناه جاهز ومربوط بحساب Firebase الخاص بكِ مباشرة. انسخي الكود كاملاً والصقيه في ملف index.html '
-    'ثم ارفعيه إلى مستودع Alwafa-audit في GitHub (سيستبدل الملف القديم تلقائياً).'
-)
-intro.runs[0].font.size = Pt(10.5)
-
-html_code = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -923,13 +909,13 @@ html_code = """<!DOCTYPE html>
           return {
             index: idx,
             grade: String(getCol(row, ["المستوى", "الصف", "Grade", "Level"])).trim(),
-            course: String(getCol(row, ["المقرر", "رمز المقرر", "اسم المقرر", "Course"])).trim(),
+            course: String(getCol(row, ["رمز المقرر", "المقرر", "اسم المقرر", "اسم  المقرر", "Course"])).trim(),
             section: String(getCol(row, ["الشعبة", "الصف/الشعبة", "رقم الشعبة", "Section"])).trim(),
-            department: String(getCol(row, ["القسم", "التخصص", "المادة", "Department"])).trim(),
-            teacher: String(getCol(row, ["المعلمة", "اسم المعلمة", "Teacher"])).trim(),
-            auditor: String(getCol(row, ["المدققة", "اسم المدققة", "Auditor"])).trim(),
+            department: String(getCol(row, ["القسم", "قسم المدققة", "التخصص", "المادة", "Department"])).trim(),
+            teacher: String(getCol(row, ["مدرس المقرر", "المعلمة", "اسم المعلمة", "Teacher"])).trim(),
+            auditor: String(getCol(row, ["اسم المدققة", "المدققة", "Auditor"])).trim(),
             fileStatus: String(getCol(row, ["حالة الملف", "ملاحظات", "الأخطاء", "File Status"])).trim(),
-            ready: parseBool(getCol(row, ["جاهز للتدقيق", "تم التسليم", "جاهز", "Ready"])),
+            ready: parseBool(getCol(row, ["جاهز للتدقيق", "التسليم", "تم التسليم", "جاهز", "Ready"])),
             audited: auditedVal,
             approved: approvedVal,
             updatedAt: new Date().toISOString()
@@ -942,9 +928,12 @@ html_code = """<!DOCTYPE html>
       const auditedCount = mapped.filter(r => r.audited).length;
       const mistakesCount = mapped.filter(r => hasMistakes(r.fileStatus)).length;
       alert(
-        `تم استيراد ${mapped.length} ملف بنجاح:\n` +
-        `• جاهز للتدقيق: ${readyCount}\n` +
-        `• تم التدقيق: ${auditedCount}\n` +
+        `تم استيراد ${mapped.length} ملف بنجاح:
+` +
+        `• جاهز للتدقيق: ${readyCount}
+` +
+        `• تم التدقيق: ${auditedCount}
+` +
         `• ملفات بها أخطاء/ملاحظات: ${mistakesCount}`
       );
       event.target.value = "";
@@ -1058,7 +1047,6 @@ html_code = """<!DOCTYPE html>
     document.getElementById("statMistakes").textContent = mistakesCount;
     document.getElementById("statApproved").textContent = approvedCount;
 
-    // التحكم في إظهار/إخفاء الأعمدة عند الطباعة المخصصة
     document.querySelectorAll("th[data-col]").forEach(th => {
       const colName = th.getAttribute("data-col");
       if (visibleCols && !visibleCols.includes(colName)) {
@@ -1167,7 +1155,6 @@ html_code = """<!DOCTYPE html>
       .replace(/"/g, "&quot;");
   }
 
-  /* ================= Custom PDF Export Logic ================= */
   function openPdfModal() {
     document.getElementById("pdfModal").classList.remove("hidden");
   }
@@ -1221,7 +1208,6 @@ html_code = """<!DOCTYPE html>
     }, 150);
   }
 
-  /* ================= WhatsApp & Auditors List Logic ================= */
   function openWhatsAppModal(defaultTab = "approval") {
     document.getElementById("copyConfirm").textContent = "";
     document.getElementById("waModal").classList.remove("hidden");
@@ -1241,35 +1227,45 @@ html_code = """<!DOCTYPE html>
     let text = "";
 
     if (tab === "approval") {
-      // المقررات بالشعب الجاهزة للاعتماد بعد تدقيقها بدون أخطاء
       const list = records.filter(r => r.audited && !r.approved && !hasMistakes(r.fileStatus));
-      text = `السلام عليكم ورحمة الله وبركاته\n` +
-             `تحية طيبة لقسم التسجيل المحترم،\n\n` +
-             `نحيطكم علماً بأن المقررات والشعب التالية قد تم تدقيقها داخلياً وهي سليمة وجاهزة للاعتماد (${today}):\n\n`;
+      text = `السلام عليكم ورحمة الله وبركاته
+` +
+             `تحية طيبة لقسم التسجيل المحترم،
+
+` +
+             `نحيطكم علماً بأن المقررات والشعب التالية قد تم تدقيقها داخلياً وهي سليمة وجاهزة للاعتماد (${today}):
+
+`;
       if (list.length === 0) {
         text += "• لا توجد مقررات جديدة بانتظار الاعتماد حالياً.";
       } else {
         list.forEach((r, i) => {
-          text += `${i + 1}. مقرر *${r.course}* — شعبة *${r.section}* (أ. ${r.teacher})\n`;
+          text += `${i + 1}. مقرر *${r.course}* — شعبة *${r.section}* (أ. ${r.teacher})
+`;
         });
-        text += `\nالإجمالي: ${list.length} شعبة.\nمع خالص الشكر والتقدير — لجنة التدقيق الداخلي`;
+        text += `
+الإجمالي: ${list.length} شعبة.
+مع خالص الشكر والتقدير — لجنة التدقيق الداخلي`;
       }
     } else if (tab === "ready") {
-      // المقررات بالشعب الجاهزة للتدقيق
       const list = records.filter(r => r.ready && !r.audited);
-      text = `السلام عليكم ورحمة الله وبركاته\n` +
-             `تحديث ملفات التدقيق الداخلي الجاهزة للتدقيق (${today}):\n\n`;
+      text = `السلام عليكم ورحمة الله وبركاته
+` +
+             `تحديث ملفات التدقيق الداخلي الجاهزة للتدقيق (${today}):
+
+`;
       if (list.length === 0) {
         text += "• لا توجد ملفات معلقة بانتظار التدقيق حالياً.";
       } else {
         list.forEach((r, i) => {
           const aud = r.auditor ? `المدققة: أ. ${r.auditor}` : "بانتظار تعيين مدققة";
-          text += `${i + 1}. مقرر *${r.course}* — شعبة *${r.section}* (المعلمة: أ. ${r.teacher}) | ${aud}\n`;
+          text += `${i + 1}. مقرر *${r.course}* — شعبة *${r.section}* (المعلمة: أ. ${r.teacher}) | ${aud}
+`;
         });
-        text += `\nالإجمالي: ${list.length} ملف جاهز للتدقيق.`;
+        text += `
+الإجمالي: ${list.length} ملف جاهز للتدقيق.`;
       }
     } else if (tab === "auditors") {
-      // قائمة بأسماء المعلمات المدققات اللاتي وصلت ملفات التدقيق المخصصة لهن
       const readyWithAuditor = records.filter(r => r.ready && !r.audited && r.auditor && r.auditor.trim() !== "");
       const grouped = new Map();
       readyWithAuditor.forEach(r => {
@@ -1278,18 +1274,23 @@ html_code = """<!DOCTYPE html>
         grouped.get(aud).push(r);
       });
 
-      text = `السلام عليكم ورحمة الله وبركاته\n` +
-             `عزيزاتنا المعلمات الفاضلات، نود إشعاركن بوصول ملفات التدقيق الداخلي المخصصة لكن في الكنترول (${today}):\n\n`;
+      text = `السلام عليكم ورحمة الله وبركاته
+` +
+             `عزيزاتنا المعلمات الفاضلات، نود إشعاركن بوصول ملفات التدقيق الداخلي المخصصة لكن في الكنترول (${today}):
+
+`;
       if (grouped.size === 0) {
         text += "• لا توجد ملفات جاهزة وموزعة على المدققات حالياً.";
       } else {
         let idx = 1;
         grouped.forEach((items, auditorName) => {
           const coursesStr = items.map(x => `${x.course} (شعبة ${x.section})`).join("، ");
-          text += `${idx}. *أ. ${auditorName}* — الملفات: ${coursesStr}\n`;
+          text += `${idx}. *أ. ${auditorName}* — الملفات: ${coursesStr}
+`;
           idx++;
         });
-        text += `\nشاكرين لكن حسن تعاونكن وجهودكن المثمرة.`;
+        text += `
+شاكرين لكن حسن تعاونكن وجهودكن المثمرة.`;
       }
     }
 
@@ -1306,7 +1307,6 @@ html_code = """<!DOCTYPE html>
     });
   }
 
-  /* ================= Settings & Backup ================= */
   function openSettingsModal() {
     Object.keys(DEFAULT_CODES).forEach(k => {
       document.getElementById("code_" + k).value = accessCodes[k] || "";
@@ -1357,14 +1357,4 @@ html_code = """<!DOCTYPE html>
 </script>
 
 </body>
-</html>"""
-
-code_para = doc.add_paragraph()
-code_run = code_para.add_run(html_code)
-code_run.font.name = 'Consolas'
-code_run.font.size = Pt(8.5)
-code_run.font.color.rgb = RGBColor(0x1E, 0x29, 0x3B)
-
-output_path = 'index_updated_v2.docx'
-doc.save(output_path)
-print("Saved:", output_path)
+</html>
