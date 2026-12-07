@@ -1,4 +1,18 @@
-<!DOCTYPE html>
+import docx
+from docx.shared import Pt, RGBColor
+
+doc = docx.Document()
+
+title = doc.add_heading('AlWafa Internal Audit Tracking Web App — v2 (PDF Customizer + WhatsApp Generator)', level=1)
+title.runs[0].font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
+
+intro = doc.add_paragraph(
+    'الكود أدناه جاهز ومربوط بحساب Firebase الخاص بكِ مباشرة. انسخي الكود كاملاً والصقيه في ملف index.html '
+    'ثم ارفعيه إلى مستودع Alwafa-audit في GitHub (سيستبدل الملف القديم تلقائياً).'
+)
+intro.runs[0].font.size = Pt(10.5)
+
+html_code = """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
@@ -17,6 +31,7 @@
       --accent: #2b6cb0;
       --success: #2f855a;
       --success-bg: #e6f4ea;
+      --whatsapp: #128c7e;
       --warning: #b7791f;
       --warning-bg: #fefcbf;
       --danger: #c53030;
@@ -129,7 +144,8 @@
 
     input[type="text"],
     input[type="password"],
-    select {
+    select,
+    textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
@@ -138,13 +154,18 @@
       background: #fff;
     }
 
+    textarea {
+      resize: vertical;
+      line-height: 1.65;
+    }
+
     select.table-select {
       padding: 5px 8px;
       font-size: 0.84rem;
       min-width: 145px;
     }
 
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.15);
@@ -169,6 +190,8 @@
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-accent:hover { background: #22568e; }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-whatsapp { background: var(--whatsapp); color: #fff; }
+    .btn-whatsapp:hover { background: #0d6e63; }
     .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
     .btn-outline:hover { background: var(--primary-light); }
     .btn-danger { background: var(--danger); color: #fff; }
@@ -248,23 +271,17 @@
       margin-top: 2px;
     }
 
-    .reports-bar {
+    .tools-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       align-items: center;
+      justify-content: space-between;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px 16px;
+      padding: 14px 16px;
       margin-bottom: 16px;
-    }
-
-    .reports-bar span {
-      font-weight: 800;
-      color: var(--primary);
-      font-size: 0.9rem;
-      margin-left: 6px;
     }
 
     .filters {
@@ -365,11 +382,11 @@
     .modal-card {
       background: #fff;
       border-radius: var(--radius);
-      max-width: 500px;
+      max-width: 620px;
       width: 100%;
       padding: 22px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
     }
 
@@ -378,10 +395,58 @@
       margin-bottom: 12px;
     }
 
+    .cols-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+    }
+
+    .cols-grid label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .cols-grid input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+    }
+
     .settings-section {
       border-top: 1px solid var(--border);
       padding-top: 14px;
       margin-top: 14px;
+    }
+
+    .wa-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .wa-tab {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wa-tab.active {
+      background: var(--whatsapp);
+      color: #fff;
+      border-color: var(--whatsapp);
     }
 
     @media (max-width: 640px) {
@@ -393,14 +458,15 @@
     }
 
     @media print {
+      @page { size: A4 portrait; margin: 12mm; }
       body { background: #fff; padding: 0; }
-      header, .no-print { display: none !important; }
+      header, .no-print, .modal-backdrop { display: none !important; }
       .card { border: none; box-shadow: none; padding: 0; }
       .table-wrap { border: none; overflow: visible; }
-      table { min-width: 100%; font-size: 0.8rem; }
-      th, td { border: 1px solid #cbd5e1; padding: 6px 7px; }
-      #printHeader { display: block !important; margin-bottom: 16px; text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
-      #printStats { display: flex !important; justify-content: space-around; margin-bottom: 12px; font-weight: 700; font-size: 0.85rem; }
+      table { min-width: 100%; font-size: 0.82rem; }
+      th, td { border: 1px solid #94a3b8; padding: 6px 8px; }
+      #printHeader { display: block !important; margin-bottom: 14px; text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
+      #printStats { display: flex !important; justify-content: space-around; margin-bottom: 12px; font-weight: 700; font-size: 0.85rem; background: #f8fafc; padding: 8px; border: 1px solid #cbd5e1; }
     }
   </style>
 </head>
@@ -498,14 +564,17 @@
       </div>
     </div>
 
-    <!-- Multiple Printable Reports Bar -->
-    <div class="reports-bar no-print">
-      <span>طباعة التقارير:</span>
-      <button class="btn btn-outline btn-sm" onclick="printReport('all')">التقرير الحي الشامل</button>
-      <button class="btn btn-outline btn-sm" onclick="printReport('assigned')">تقرير الملفات الموزعة على المدققات</button>
-      <button class="btn btn-outline btn-sm" onclick="printReport('ready_audit')">تقرير الجاهز للتدقيق (لم يُدقق)</button>
-      <button class="btn btn-outline btn-sm" onclick="printReport('audited_clean')">تقرير المدققة بدون أخطاء</button>
-      <button class="btn btn-outline btn-sm" onclick="printReport('ready_approval')">تقرير الجاهز للاعتماد من قسم التسجيل</button>
+    <!-- Custom PDF & WhatsApp Tools Bar -->
+    <div class="tools-bar no-print">
+      <div class="toolbar-group">
+        <span style="font-weight:800; color:var(--primary); font-size:0.92rem;">التقارير والرسائل الذكية:</span>
+        <button class="btn btn-primary btn-sm" onclick="openPdfModal()">تصدير تقرير PDF مخصص (اختيار الحقول)</button>
+        <button class="btn btn-whatsapp btn-sm" onclick="openWhatsAppModal('approval')">تجهيز رسائل واتساب وقائمة المدققات</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn btn-outline btn-sm" onclick="quickPrint('ready_audit')">طباعة الجاهز للتدقيق</button>
+        <button class="btn btn-outline btn-sm" onclick="quickPrint('ready_approval')">طباعة الجاهز للاعتماد</button>
+      </div>
     </div>
 
     <!-- Filters & Main Table -->
@@ -532,15 +601,15 @@
         <table>
           <thead>
             <tr>
-              <th>#</th>
-              <th>المستوى</th>
-              <th>المقرر</th>
-              <th>الشعبة</th>
-              <th>القسم</th>
-              <th>اسم المعلمة</th>
-              <th>المدققة</th>
-              <th>حالة الملف (الأخطاء)</th>
-              <th>الحالة العامة</th>
+              <th data-col="index">#</th>
+              <th data-col="grade">المستوى</th>
+              <th data-col="course">المقرر</th>
+              <th data-col="section">الشعبة</th>
+              <th data-col="department">القسم</th>
+              <th data-col="teacher">اسم المعلمة</th>
+              <th data-col="auditor">المدققة</th>
+              <th data-col="fileStatus">حالة الملف (الأخطاء)</th>
+              <th data-col="generalStatus">الحالة العامة</th>
               <th class="no-print">جاهز للتدقيق</th>
               <th class="no-print">تم التدقيق</th>
               <th class="no-print">تم اعتماده؟</th>
@@ -548,6 +617,74 @@
           </thead>
           <tbody id="recordsBody"></tbody>
         </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Custom PDF Modal -->
+<div id="pdfModal" class="modal-backdrop hidden no-print">
+  <div class="modal-card">
+    <h3>تصدير تقرير PDF مخصص</h3>
+    <div class="form-group">
+      <label for="pdfReportType">1. اختر نوع البيانات المطلوبة في التقرير:</label>
+      <select id="pdfReportType">
+        <option value="all">التقرير الحي الشامل (جميع الملفات)</option>
+        <option value="current">حسب الفلترة المعروضة حالياً في الشاشة</option>
+        <option value="assigned">تقرير الملفات الموزعة على المدققات (مرتب بالمدققة)</option>
+        <option value="ready_audit">تقرير الملفات الجاهزة للتدقيق (لم تُدقق بعد)</option>
+        <option value="audited_clean">تقرير الملفات المدققة بدون أخطاء</option>
+        <option value="ready_approval">تقرير الملفات الجاهزة للاعتماد من قسم التسجيل</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>2. حدد الحقول (الأعمدة) التي تريد إظهارها في ملف الـ PDF:</label>
+      <div class="cols-grid" id="pdfColsSelector">
+        <label><input type="checkbox" value="index" checked /> الرقم (#)</label>
+        <label><input type="checkbox" value="grade" checked /> المستوى</label>
+        <label><input type="checkbox" value="course" checked /> المقرر</label>
+        <label><input type="checkbox" value="section" checked /> الشعبة</label>
+        <label><input type="checkbox" value="department" checked /> القسم</label>
+        <label><input type="checkbox" value="teacher" checked /> اسم المعلمة</label>
+        <label><input type="checkbox" value="auditor" checked /> المدققة</label>
+        <label><input type="checkbox" value="fileStatus" checked /> حالة الملف (الأخطاء)</label>
+        <label><input type="checkbox" value="generalStatus" checked /> الحالة العامة</label>
+      </div>
+    </div>
+
+    <p style="font-size:0.83rem; color:var(--muted); margin-bottom:14px;">
+      ملاحظة: عند الضغط على الزر أدناه ستظهر نافذة الطباعة، اختر الوجهة <strong>Save as PDF / حفظ بتنسيق PDF</strong> لحفظ الملف على جهازك أو جوالك.
+    </p>
+
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn btn-outline" onclick="closePdfModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="executeCustomPdf()">توليد وحفظ كـ PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- WhatsApp & Auditors List Modal -->
+<div id="waModal" class="modal-backdrop hidden no-print">
+  <div class="modal-card">
+    <h3>تجهيز رسائل واتساب وقائمة المدققات</h3>
+    <div class="wa-tabs">
+      <button class="wa-tab active" id="tab_approval" onclick="switchWaTab('approval')">1. الجاهز للاعتماد (للتسجيل)</button>
+      <button class="wa-tab" id="tab_ready" onclick="switchWaTab('ready')">2. الجاهز للتدقيق</button>
+      <button class="wa-tab" id="tab_auditors" onclick="switchWaTab('auditors')">3. قائمة المدققات اللاتي وصلت ملفاتهن</button>
+    </div>
+
+    <div class="form-group">
+      <label id="waPreviewLabel">نص الرسالة الجاهز للنسخ والإرسال عبر واتساب:</label>
+      <textarea id="waMessageBox" rows="11"></textarea>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
+      <span id="copyConfirm" style="color:var(--success); font-weight:800; font-size:0.88rem;"></span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline" onclick="closeWaModal()">إغلاق</button>
+        <button class="btn btn-whatsapp" onclick="copyWaText()">نسخ النص لواتساب</button>
+        <a id="waDirectLink" target="_blank" class="btn btn-primary" style="text-decoration:none;">فتح في واتساب</a>
       </div>
     </div>
   </div>
@@ -601,7 +738,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
-  // إعدادات مشروع Firebase للمزامنة السحابية الحية
   const firebaseConfig = {
     apiKey: "AIzaSyDUwEUupuV6aaj7D0svRbKu7kmFD05au5Q",
     authDomain: "alwafa-audit.firebaseapp.com",
@@ -612,7 +748,6 @@
     appId: "1:997979683718:web:624f88d77178bb3c6fca07"
   };
 
-  // كلمات المرور المطلوبة
   const DEFAULT_CODES = {
     amna: "amna2026",
     amal: "amal2026",
@@ -807,12 +942,9 @@
       const auditedCount = mapped.filter(r => r.audited).length;
       const mistakesCount = mapped.filter(r => hasMistakes(r.fileStatus)).length;
       alert(
-        `تم استيراد ${mapped.length} ملف بنجاح:
-` +
-        `• جاهز للتدقيق: ${readyCount}
-` +
-        `• تم التدقيق: ${auditedCount}
-` +
+        `تم استيراد ${mapped.length} ملف بنجاح:\n` +
+        `• جاهز للتدقيق: ${readyCount}\n` +
+        `• تم التدقيق: ${auditedCount}\n` +
         `• ملفات بها أخطاء/ملاحظات: ${mistakesCount}`
       );
       event.target.value = "";
@@ -908,7 +1040,7 @@
     if (auditors.includes(currentAuditor)) auditorSelect.value = currentAuditor;
   }
 
-  function renderTable(printMode = null) {
+  function renderTable(printMode = null, visibleCols = null) {
     const search = document.getElementById("searchInput").value.trim().toLowerCase();
     const statusF = document.getElementById("statusFilter").value;
     const gradeF = document.getElementById("gradeFilter").value;
@@ -926,6 +1058,16 @@
     document.getElementById("statMistakes").textContent = mistakesCount;
     document.getElementById("statApproved").textContent = approvedCount;
 
+    // التحكم في إظهار/إخفاء الأعمدة عند الطباعة المخصصة
+    document.querySelectorAll("th[data-col]").forEach(th => {
+      const colName = th.getAttribute("data-col");
+      if (visibleCols && !visibleCols.includes(colName)) {
+        th.classList.add("hidden");
+      } else {
+        th.classList.remove("hidden");
+      }
+    });
+
     const profile = USER_PROFILES[currentUserKey] || USER_PROFILES.leadership;
     const tbody = document.getElementById("recordsBody");
     tbody.innerHTML = "";
@@ -941,7 +1083,7 @@
     } else if (printMode === "audited_clean") {
       listToRender = listToRender.filter(({ item }) => item.audited && !hasMistakes(item.fileStatus));
     } else if (printMode === "ready_approval") {
-      listToRender = listToRender.filter(({ item }) => item.audited && !item.approved);
+      listToRender = listToRender.filter(({ item }) => item.audited && !item.approved && !hasMistakes(item.fileStatus));
     } else {
       listToRender = listToRender.filter(({ item }) => {
         const st = getStatus(item);
@@ -955,6 +1097,8 @@
         return true;
       });
     }
+
+    const showCol = (c) => !visibleCols || visibleCols.includes(c);
 
     listToRender.forEach(({ item, idx }, displayIdx) => {
       const st = getStatus(item);
@@ -983,15 +1127,15 @@
 
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td>${displayIdx + 1}</td>
-        <td>${escapeHtml(item.grade || "-")}</td>
-        <td><strong>${escapeHtml(item.course || "-")}</strong></td>
-        <td>${escapeHtml(item.section || "-")}</td>
-        <td>${escapeHtml(item.department || "-")}</td>
-        <td>${escapeHtml(item.teacher || "-")}</td>
-        <td>${auditorCellHtml}</td>
-        <td>${fileStatusHtml}</td>
-        <td><span class="badge ${st.cls}">${st.label}</span></td>
+        <td class="${showCol('index') ? '' : 'hidden'}">${displayIdx + 1}</td>
+        <td class="${showCol('grade') ? '' : 'hidden'}">${escapeHtml(item.grade || "-")}</td>
+        <td class="${showCol('course') ? '' : 'hidden'}"><strong>${escapeHtml(item.course || "-")}</strong></td>
+        <td class="${showCol('section') ? '' : 'hidden'}">${escapeHtml(item.section || "-")}</td>
+        <td class="${showCol('department') ? '' : 'hidden'}">${escapeHtml(item.department || "-")}</td>
+        <td class="${showCol('teacher') ? '' : 'hidden'}">${escapeHtml(item.teacher || "-")}</td>
+        <td class="${showCol('auditor') ? '' : 'hidden'}">${auditorCellHtml}</td>
+        <td class="${showCol('fileStatus') ? '' : 'hidden'}">${fileStatusHtml}</td>
+        <td class="${showCol('generalStatus') ? '' : 'hidden'}"><span class="badge ${st.cls}">${st.label}</span></td>
         <td class="no-print" style="text-align:center;">
           <label class="toggle-check">
             <input type="checkbox" ${item.ready ? "checked" : ""} ${!canEditAmnaFields ? "disabled" : ""}
@@ -1023,6 +1167,146 @@
       .replace(/"/g, "&quot;");
   }
 
+  /* ================= Custom PDF Export Logic ================= */
+  function openPdfModal() {
+    document.getElementById("pdfModal").classList.remove("hidden");
+  }
+
+  function closePdfModal() {
+    document.getElementById("pdfModal").classList.add("hidden");
+  }
+
+  function executeCustomPdf() {
+    const mode = document.getElementById("pdfReportType").value;
+    const selectedCols = Array.from(document.querySelectorAll("#pdfColsSelector input:checked")).map(cb => cb.value);
+    if (selectedCols.length === 0) {
+      alert("يرجى اختيار حقل واحد على الأقل لإظهاره في التقرير.");
+      return;
+    }
+    closePdfModal();
+    triggerPrintWithCols(mode, selectedCols);
+  }
+
+  function quickPrint(mode) {
+    triggerPrintWithCols(mode, null);
+  }
+
+  function triggerPrintWithCols(mode, cols) {
+    const titles = {
+      all: "التقرير الحي الشامل لحالة التدقيق الداخلي",
+      current: "تقرير مخصص حسب الفلترة الحالية",
+      assigned: "تقرير الملفات الموزعة على المدققات",
+      ready_audit: "تقرير الملفات الجاهزة للتدقيق (لم تُدقق بعد)",
+      audited_clean: "تقرير الملفات المدققة بدون أخطاء",
+      ready_approval: "تقرير الملفات الجاهزة للاعتماد من قبل قسم التسجيل"
+    };
+    const now = new Date().toLocaleDateString("ar-BH", { dateStyle: "full" });
+    document.getElementById("printMeta").textContent = `${titles[mode]} — التاريخ: ${now}`;
+
+    const totalCount = records.length;
+    const submittedCount = records.filter(r => r.ready || r.audited).length;
+    const auditedCount = records.filter(r => r.audited).length;
+    const mistakesCount = records.filter(r => hasMistakes(r.fileStatus)).length;
+    document.getElementById("printStats").innerHTML = `
+      <span>إجمالي الملفات: ${totalCount}</span>
+      <span>المسلمة: ${submittedCount}</span>
+      <span>المدققة: ${auditedCount}</span>
+      <span>بها أخطاء: ${mistakesCount}</span>
+    `;
+
+    renderTable(mode, cols);
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => renderTable(null, null), 350);
+    }, 150);
+  }
+
+  /* ================= WhatsApp & Auditors List Logic ================= */
+  function openWhatsAppModal(defaultTab = "approval") {
+    document.getElementById("copyConfirm").textContent = "";
+    document.getElementById("waModal").classList.remove("hidden");
+    switchWaTab(defaultTab);
+  }
+
+  function closeWaModal() {
+    document.getElementById("waModal").classList.add("hidden");
+  }
+
+  function switchWaTab(tab) {
+    document.querySelectorAll(".wa-tab").forEach(btn => btn.classList.remove("active"));
+    document.getElementById("tab_" + tab).classList.add("active");
+    document.getElementById("copyConfirm").textContent = "";
+
+    const today = new Date().toLocaleDateString("ar-BH");
+    let text = "";
+
+    if (tab === "approval") {
+      // المقررات بالشعب الجاهزة للاعتماد بعد تدقيقها بدون أخطاء
+      const list = records.filter(r => r.audited && !r.approved && !hasMistakes(r.fileStatus));
+      text = `السلام عليكم ورحمة الله وبركاته\n` +
+             `تحية طيبة لقسم التسجيل المحترم،\n\n` +
+             `نحيطكم علماً بأن المقررات والشعب التالية قد تم تدقيقها داخلياً وهي سليمة وجاهزة للاعتماد (${today}):\n\n`;
+      if (list.length === 0) {
+        text += "• لا توجد مقررات جديدة بانتظار الاعتماد حالياً.";
+      } else {
+        list.forEach((r, i) => {
+          text += `${i + 1}. مقرر *${r.course}* — شعبة *${r.section}* (أ. ${r.teacher})\n`;
+        });
+        text += `\nالإجمالي: ${list.length} شعبة.\nمع خالص الشكر والتقدير — لجنة التدقيق الداخلي`;
+      }
+    } else if (tab === "ready") {
+      // المقررات بالشعب الجاهزة للتدقيق
+      const list = records.filter(r => r.ready && !r.audited);
+      text = `السلام عليكم ورحمة الله وبركاته\n` +
+             `تحديث ملفات التدقيق الداخلي الجاهزة للتدقيق (${today}):\n\n`;
+      if (list.length === 0) {
+        text += "• لا توجد ملفات معلقة بانتظار التدقيق حالياً.";
+      } else {
+        list.forEach((r, i) => {
+          const aud = r.auditor ? `المدققة: أ. ${r.auditor}` : "بانتظار تعيين مدققة";
+          text += `${i + 1}. مقرر *${r.course}* — شعبة *${r.section}* (المعلمة: أ. ${r.teacher}) | ${aud}\n`;
+        });
+        text += `\nالإجمالي: ${list.length} ملف جاهز للتدقيق.`;
+      }
+    } else if (tab === "auditors") {
+      // قائمة بأسماء المعلمات المدققات اللاتي وصلت ملفات التدقيق المخصصة لهن
+      const readyWithAuditor = records.filter(r => r.ready && !r.audited && r.auditor && r.auditor.trim() !== "");
+      const grouped = new Map();
+      readyWithAuditor.forEach(r => {
+        const aud = r.auditor.trim();
+        if (!grouped.has(aud)) grouped.set(aud, []);
+        grouped.get(aud).push(r);
+      });
+
+      text = `السلام عليكم ورحمة الله وبركاته\n` +
+             `عزيزاتنا المعلمات الفاضلات، نود إشعاركن بوصول ملفات التدقيق الداخلي المخصصة لكن في الكنترول (${today}):\n\n`;
+      if (grouped.size === 0) {
+        text += "• لا توجد ملفات جاهزة وموزعة على المدققات حالياً.";
+      } else {
+        let idx = 1;
+        grouped.forEach((items, auditorName) => {
+          const coursesStr = items.map(x => `${x.course} (شعبة ${x.section})`).join("، ");
+          text += `${idx}. *أ. ${auditorName}* — الملفات: ${coursesStr}\n`;
+          idx++;
+        });
+        text += `\nشاكرين لكن حسن تعاونكن وجهودكن المثمرة.`;
+      }
+    }
+
+    document.getElementById("waMessageBox").value = text;
+    document.getElementById("waDirectLink").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text);
+  }
+
+  function copyWaText() {
+    const box = document.getElementById("waMessageBox");
+    box.select();
+    box.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(box.value).then(() => {
+      document.getElementById("copyConfirm").textContent = "✓ تم نسخ الرسالة بنجاح!";
+    });
+  }
+
+  /* ================= Settings & Backup ================= */
   function openSettingsModal() {
     Object.keys(DEFAULT_CODES).forEach(k => {
       document.getElementById("code_" + k).value = accessCodes[k] || "";
@@ -1049,33 +1333,6 @@
     alert("تم حفظ رموز الدخول بنجاح.");
   }
 
-  function printReport(mode) {
-    const titles = {
-      all: "التقرير الحي الشامل لحالة التدقيق الداخلي",
-      assigned: "تقرير الملفات الموزعة على المدققات",
-      ready_audit: "تقرير الملفات الجاهزة للتدقيق (لم تُدقق بعد)",
-      audited_clean: "تقرير الملفات المدققة بدون أخطاء",
-      ready_approval: "تقرير الملفات الجاهزة للاعتماد من قبل قسم التسجيل"
-    };
-    const now = new Date().toLocaleDateString("ar-BH", { dateStyle: "full" });
-    document.getElementById("printMeta").textContent = `${titles[mode]} — التاريخ: ${now}`;
-
-    const totalCount = records.length;
-    const submittedCount = records.filter(r => r.ready || r.audited).length;
-    const auditedCount = records.filter(r => r.audited).length;
-    const mistakesCount = records.filter(r => hasMistakes(r.fileStatus)).length;
-    document.getElementById("printStats").innerHTML = `
-      <span>إجمالي الملفات: ${totalCount}</span>
-      <span>المسلمة: ${submittedCount}</span>
-      <span>المدققة: ${auditedCount}</span>
-      <span>بها أخطاء: ${mistakesCount}</span>
-    `;
-
-    renderTable(mode);
-    window.print();
-    setTimeout(() => renderTable(null), 300);
-  }
-
   function exportBackupExcel() {
     const exportRows = records.map((r, i) => ({
       "م": i + 1,
@@ -1100,4 +1357,14 @@
 </script>
 
 </body>
-</html>
+</html>"""
+
+code_para = doc.add_paragraph()
+code_run = code_para.add_run(html_code)
+code_run.font.name = 'Consolas'
+code_run.font.size = Pt(8.5)
+code_run.font.color.rgb = RGBColor(0x1E, 0x29, 0x3B)
+
+output_path = 'index_updated_v2.docx'
+doc.save(output_path)
+print("Saved:", output_path)
