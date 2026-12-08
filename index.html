@@ -1987,6 +1987,7 @@
                 <input type="text" class="table-note" value="${escapeHtml(item.errorNote || '')}" ${!canEditAuditWorkflow ? "disabled" : ""}
                   placeholder="وصف مختصر للخطأ (اختياري)..."
                   onchange="updateRecordChanges(${idx}, {errorNote: this.value})" />
+                ${!item.errorFixed ? `<button type="button" class="btn btn-whatsapp btn-sm" style="margin-top:6px; width:100%; padding:4px 8px; font-size:0.76rem;" onclick="openSingleMistakeWa(${idx})">إرسال رسالة خطأ (واتساب)</button>` : ""}
               </div>
             ` : ""}
           `;
@@ -2103,6 +2104,33 @@
       window.print();
       setTimeout(() => renderTable(null, null), 350);
     }, 150);
+  }
+
+  function openSingleMistakeWa(idx) {
+    const r = records[idx];
+    if (!r) return;
+    document.querySelectorAll(".wa-tab").forEach(btn => btn.classList.remove("active"));
+    document.getElementById("copyConfirm").textContent = "";
+    const today = new Date().toLocaleDateString("ar-BH");
+    const noteLine = r.errorNote ? `• *تفاصيل الملاحظة:* ${r.errorNote}
+` : "";
+    const text = `السلام عليكم ورحمة الله وبركاته
+` +
+                 `عزيزتنا *أ. ${r.teacher || "المعلمة الفاضلة"}*،
+
+` +
+                 `نود إشعاركِ بوجود ملاحظة تدقيق داخلي تستدعي التعديل في الكنترول (${today}):
+` +
+                 `• *المقرر:* ${r.course} — *الشعبة:* ${r.section}
+` +
+                 `• *نوع الملاحظة:* ${r.auditResult || "يوجد أخطاء"}
+` +
+                 noteLine +
+                 `
+يرجى التكرم بمراجعة الكنترول لإجراء التعديل اللازم، مع خالص الشكر والتقدير — لجنة التدقيق الداخلي.`;
+    document.getElementById("waMessageBox").value = text;
+    document.getElementById("waDirectLink").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text);
+    document.getElementById("waModal").classList.remove("hidden");
   }
 
   function openWhatsAppModal(defaultTab = "approval") {
