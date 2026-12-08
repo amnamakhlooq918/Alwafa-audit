@@ -731,7 +731,7 @@
         <div class="value" id="statAudited" style="color: var(--success);">0</div>
       </div>
       <div class="stat-card">
-        <div class="label">أخطاء بانتظار التعديل</div>
+        <div class="label">أخطاء / نواقص معلقة</div>
         <div class="value" id="statMistakes" style="color: var(--danger);">0</div>
       </div>
       <div class="stat-card">
@@ -775,7 +775,7 @@
           <option value="pending">قيد الرصد</option>
           <option value="ready">جاهز للتدقيق (غير مدقق)</option>
           <option value="audited_clean">تم التدقيق (بدون أخطاء)</option>
-          <option value="audited_mistake">يوجد أخطاء (بانتظار التعديل)</option>
+          <option value="audited_mistake">يوجد أخطاء / نواقص (بانتظار التعديل)</option>
           <option value="audited_fixed">تم تعديل الأخطاء (جاهز للاعتماد)</option>
           <option value="approved">تم اعتماده</option>
         </select>
@@ -1308,6 +1308,7 @@
   function normalizeAuditResult(rawText, isAudited) {
     const s = String(rawText || "").trim();
     if (!s) return isAudited ? "بدون اخطاء" : "";
+    if (s.includes("نواقص") || s.includes("ناقص")) return "نواقص";
     if (s.includes("تغير الدرجة") && !s.includes("لا تغير")) return "اخطاء تغير الدرجة";
     if (s.includes("لا تغير")) return "اخطاء لا تغير الدرجة";
     if (s.includes("خطأ") || s.includes("أخطاء") || s.includes("اخطاء")) return "اخطاء لا تغير الدرجة";
@@ -1315,7 +1316,7 @@
   }
 
   function isMistakeType(result) {
-    return result === "اخطاء لا تغير الدرجة" || result === "اخطاء تغير الدرجة";
+    return result === "اخطاء لا تغير الدرجة" || result === "اخطاء تغير الدرجة" || result === "نواقص";
   }
 
   function isPendingMistake(item) {
@@ -1816,7 +1817,7 @@
     if (item.audited) {
       if (isMistakeType(item.auditResult)) {
         if (item.errorFixed) {
-          return { key: "audited_fixed", label: "تم تعديل الأخطاء", cls: "badge-audited-fixed" };
+          return { key: "audited_fixed", label: item.auditResult === "نواقص" ? "تم استكمال النواقص" : "تم تعديل الأخطاء", cls: "badge-audited-fixed" };
         }
         return { key: "audited_mistake", label: item.auditResult, cls: "badge-audited-mistake" };
       }
@@ -1976,18 +1977,19 @@
               <option value="بدون اخطاء" ${resVal === "بدون اخطاء" ? "selected" : ""}>بدون اخطاء</option>
               <option value="اخطاء لا تغير الدرجة" ${resVal === "اخطاء لا تغير الدرجة" ? "selected" : ""}>اخطاء لا تغير الدرجة</option>
               <option value="اخطاء تغير الدرجة" ${resVal === "اخطاء تغير الدرجة" ? "selected" : ""}>اخطاء تغير الدرجة</option>
+              <option value="نواقص" ${resVal === "نواقص" ? "selected" : ""}>نواقص</option>
             </select>
             ${showFixBox ? `
               <div class="fix-box ${item.errorFixed ? 'fixed' : ''}">
                 <label class="toggle-check" style="justify-content:flex-start; color:${item.errorFixed ? 'var(--success)' : 'var(--danger)'};">
                   <input type="checkbox" ${item.errorFixed ? "checked" : ""} ${!canEditAuditWorkflow ? "disabled" : ""}
                     onchange="handleErrorFixedToggle(${idx}, this.checked)" />
-                  <span>تم تعديل الأخطاء؟</span>
+                  <span>${resVal === "نواقص" ? "تم استكمال النواقص؟" : "تم تعديل الأخطاء؟"}</span>
                 </label>
                 <input type="text" class="table-note" value="${escapeHtml(item.errorNote || '')}" ${!canEditAuditWorkflow ? "disabled" : ""}
-                  placeholder="وصف مختصر للخطأ (اختياري)..."
+                  placeholder="${resVal === "نواقص" ? "اكتبي ما هو الناقص في الملف..." : "وصف مختصر للخطأ (اختياري)..."}"
                   onchange="updateRecordChanges(${idx}, {errorNote: this.value})" />
-                ${!item.errorFixed ? `<button type="button" class="btn btn-whatsapp btn-sm" style="margin-top:6px; width:100%; padding:4px 8px; font-size:0.76rem;" onclick="openSingleMistakeWa(${idx})">إرسال رسالة خطأ (واتساب)</button>` : ""}
+                ${!item.errorFixed ? `<button type="button" class="btn btn-whatsapp btn-sm" style="margin-top:6px; width:100%; padding:4px 8px; font-size:0.76rem;" onclick="openSingleMistakeWa(${idx})">${resVal === "نواقص" ? "إرسال رسالة نواقص (واتساب)" : "إرسال رسالة خطأ (واتساب)"}</button>` : ""}
               </div>
             ` : ""}
           `;
@@ -2112,22 +2114,15 @@
     document.querySelectorAll(".wa-tab").forEach(btn => btn.classList.remove("active"));
     document.getElementById("copyConfirm").textContent = "";
     const today = new Date().toLocaleDateString("ar-BH");
-    const noteLine = r.errorNote ? `• *تفاصيل الملاحظة:* ${r.errorNote}
-` : "";
-    const text = `السلام عليكم ورحمة الله وبركاته
-` +
-                 `عزيزتنا *أ. ${r.teacher || "المعلمة الفاضلة"}*،
-
-` +
-                 `نود إشعاركِ بوجود ملاحظة تدقيق داخلي تستدعي التعديل في الكنترول (${today}):
-` +
-                 `• *المقرر:* ${r.course} — *الشعبة:* ${r.section}
-` +
-                 `• *نوع الملاحظة:* ${r.auditResult || "يوجد أخطاء"}
-` +
+    const isMissing = r.auditResult === "نواقص";
+    const noteLine = r.errorNote ? `• *${isMissing ? "تفاصيل النواقص" : "تفاصيل الملاحظة"}:* ${r.errorNote}\n` : "";
+    const text = `السلام عليكم ورحمة الله وبركاته\n` +
+                 `عزيزتنا *أ. ${r.teacher || "المعلمة الفاضلة"}*،\n\n` +
+                 `نود إشعاركِ بوجود ${isMissing ? "نواقص في ملف التدقيق الداخلي تستدعي الاستكمال" : "ملاحظة تدقيق داخلي تستدعي التعديل"} في الكنترول (${today}):\n` +
+                 `• *المقرر:* ${r.course} — *الشعبة:* ${r.section}\n` +
+                 `• *الحالة:* ${r.auditResult || "يوجد أخطاء"}\n` +
                  noteLine +
-                 `
-يرجى التكرم بمراجعة الكنترول لإجراء التعديل اللازم، مع خالص الشكر والتقدير — لجنة التدقيق الداخلي.`;
+                 `\nيرجى التكرم بمراجعة الكنترول ${isMissing ? "لاستكمال الناقص" : "لإجراء التعديل اللازم"}، مع خالص الشكر والتقدير — لجنة التدقيق الداخلي.`;
     document.getElementById("waMessageBox").value = text;
     document.getElementById("waDirectLink").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text);
     document.getElementById("waModal").classList.remove("hidden");
