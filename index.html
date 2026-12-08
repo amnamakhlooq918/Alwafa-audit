@@ -560,6 +560,32 @@
       margin-top: 14px;
     }
 
+    .staff-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .merge-panel {
+      width: 100%;
+      margin-top: 6px;
+      padding: 7px 8px;
+      background: #fff5f5;
+      border: 1px dashed #feb2b2;
+      border-radius: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
     .wa-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -673,7 +699,7 @@
         <span id="roleBadge" class="role-pill"></span>
       </div>
       <div class="toolbar-group">
-        <button class="btn btn-outline btn-sm amna-only hidden" onclick="openStaffModal()">إضافة معلمات / مدققات</button>
+        <button class="btn btn-outline btn-sm amna-only hidden" onclick="openStaffModal()">إدارة / حذف / دمج المعلمات</button>
         <button class="btn btn-outline btn-sm amna-only hidden" onclick="openSettingsModal()">الإعدادات واستيراد Excel</button>
         <button class="btn btn-success btn-sm" onclick="exportMultiSheetExcel()">نسخة احتياطية Excel (3 أوراق)</button>
         <button class="btn btn-danger btn-sm" onclick="handleLogout()">خروج</button>
@@ -859,17 +885,17 @@
   </div>
 </div>
 
-<!-- Custom Staff Modal (Amna Only) -->
+<!-- Staff Management, Deduplication & Deletion Modal (Amna Only) -->
 <div id="staffModal" class="modal-backdrop hidden no-print">
   <div class="modal-card">
-    <h3>إضافة معلمات / مدققات جدد للنظام</h3>
-    <p style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
-      أضيفي أي معلمة جديدة وسيتم إدراجها فوراً في قوائم اختيار المدققات مع مراعاة عدم تعارض القسم العلمي.
+    <h3>إدارة المعلمات والمدققات (إضافة / دمج المكرر / حذف)</h3>
+    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+      أضيفي معلمة جديدة، أو تخلصي من تكرار الأسماء (الثلاثي والرباعي) بدمج الاسم المكرر مع الاسم الصحيح المعتمد، أو احذفي أي اسم من النظام نهائياً.
     </p>
     <div class="staff-form-grid" style="display:grid; grid-template-columns: 1fr 1fr auto; gap:8px; align-items:end; margin-bottom:14px;">
       <div>
-        <label for="newStaffName">اسم المعلمة الرباعي</label>
-        <input type="text" id="newStaffName" placeholder="مثال: فاطمة علي حسن..." />
+        <label for="newStaffName">إضافة معلمة جديدة (الاسم الرباعي)</label>
+        <input type="text" id="newStaffName" placeholder="مثال: فاطمة علي حسن محمد..." />
       </div>
       <div>
         <label for="newStaffDept">القسم العلمي</label>
@@ -880,8 +906,11 @@
     </div>
 
     <div class="settings-section">
-      <h4 style="color:var(--primary); margin-bottom:8px; font-size:0.94rem;">المعلمات المضافات يدوياً:</h4>
-      <div id="customStaffList" style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; padding:8px; background:var(--bg);"></div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <h4 style="color:var(--primary); font-size:0.94rem;">جميع المعلمات في النظام (لدمج المكرر أو الحذف):</h4>
+        <input type="text" id="staffSearchInput" placeholder="بحث باسم المعلمة..." style="max-width:220px; padding:5px 9px; font-size:0.83rem;" oninput="renderAllStaffList()" />
+      </div>
+      <div id="allStaffList" style="max-height:300px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; padding:8px; background:var(--bg);"></div>
     </div>
 
     <div style="display:flex; justify-content:flex-end; margin-top:14px;">
@@ -980,22 +1009,25 @@
   const USER_PROFILES = {
     amna: {
       name: "أ. آمنة مخلوق",
-      roleLabel: "رئيسة اللجنة — صلاحيات كاملة واعتماد",
+      roleLabel: "رئيسة اللجنة — صلاحيات كاملة وإدارة النظام",
       isAmna: true,
+      canAudit: true,
       isMember: false,
       isReadOnly: false
     },
     amal: {
       name: "أ. أمل أنور",
-      roleLabel: "عضوة لجنة — تعديل المدققات للملفات غير المدققة",
+      roleLabel: "عضوة لجنة — صلاحيات التدقيق والتسليم والاعتماد",
       isAmna: false,
-      isMember: true,
+      canAudit: true,
+      isMember: false,
       isReadOnly: false
     },
     rasha: {
       name: "أ. رشا كايد",
       roleLabel: "عضوة لجنة — تعديل المدققات للملفات غير المدققة",
       isAmna: false,
+      canAudit: false,
       isMember: true,
       isReadOnly: false
     },
@@ -1003,6 +1035,7 @@
       name: "المديرة والمديرة المساعدة",
       roleLabel: "استعراض التقارير ونسب الإنجاز (قراءة فقط)",
       isAmna: false,
+      canAudit: false,
       isMember: false,
       isReadOnly: true
     }
@@ -1438,13 +1471,43 @@
     await saveAllRecords(remaining);
   }
 
+  /* Staff Management, Deduplication & Deletion */
+  function getAllUniqueStaff() {
+    const map = new Map();
+    records.forEach(r => {
+      const t = (r.teacher || "").trim();
+      if (t) {
+        if (!map.has(t)) map.set(t, { name: t, department: (r.department || "").trim(), count: 0, isCustom: false });
+        map.get(t).count += 1;
+        if (!map.get(t).department && r.department) map.get(t).department = r.department.trim();
+      }
+      const a = (r.auditor || "").trim();
+      if (a && !map.has(a)) {
+        map.set(a, { name: a, department: "", count: 0, isCustom: false });
+      }
+    });
+    customStaff.forEach(s => {
+      const n = (s.name || "").trim();
+      if (n) {
+        if (!map.has(n)) {
+          map.set(n, { name: n, department: (s.department || "").trim(), count: 0, isCustom: true });
+        } else {
+          map.get(n).isCustom = true;
+          if (!map.get(n).department && s.department) map.get(n).department = s.department.trim();
+        }
+      }
+    });
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, "ar"));
+  }
+
   function openStaffModal() {
     const depts = [...new Set([
       ...records.map(r => r.department).filter(Boolean),
       ...customStaff.map(s => s.department).filter(Boolean)
     ])].sort((a, b) => a.localeCompare(b, "ar"));
     document.getElementById("deptSuggestions").innerHTML = depts.map(d => `<option value="${escapeHtml(d)}">`).join("");
-    renderCustomStaffList();
+    document.getElementById("staffSearchInput").value = "";
+    renderAllStaffList();
     document.getElementById("staffModal").classList.remove("hidden");
   }
 
@@ -1452,21 +1515,118 @@
     document.getElementById("staffModal").classList.add("hidden");
   }
 
-  function renderCustomStaffList() {
-    const box = document.getElementById("customStaffList");
-    if (customStaff.length === 0) {
-      box.innerHTML = '<p style="color:var(--muted); font-size:0.85rem; text-align:center; padding:10px;">لا توجد معلمات مضافات يدوياً حتى الآن.</p>';
+  function renderAllStaffList() {
+    const box = document.getElementById("allStaffList");
+    const q = (document.getElementById("staffSearchInput").value || "").trim().toLowerCase();
+    const allStaff = getAllUniqueStaff();
+    const filtered = q ? allStaff.filter(s => s.name.toLowerCase().includes(q) || s.department.toLowerCase().includes(q)) : allStaff;
+
+    if (filtered.length === 0) {
+      box.innerHTML = '<p style="color:var(--muted); font-size:0.85rem; text-align:center; padding:10px;">لا توجد أسماء مطابقة.</p>';
       return;
     }
-    box.innerHTML = customStaff.map((s, idx) => `
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 8px; border-bottom:1px solid var(--border); background:#fff; border-radius:6px; margin-bottom:5px;">
-        <div>
-          <strong>${escapeHtml(s.name)}</strong>
-          <span style="font-size:0.8rem; color:var(--muted); margin-right:8px;">(${escapeHtml(s.department || "بدون قسم")})</span>
+
+    box.innerHTML = filtered.map((s, idx) => {
+      const otherOptions = allStaff
+        .filter(other => other.name !== s.name)
+        .map(other => `<option value="${escapeHtml(other.name)}">${escapeHtml(other.name)}</option>`)
+        .join("");
+
+      return `
+        <div class="staff-row">
+          <div>
+            <strong>${escapeHtml(s.name)}</strong>
+            <span style="font-size:0.78rem; color:var(--muted); margin-right:6px;">
+              (${escapeHtml(s.department || "بدون قسم")} • ${s.count} ملف)
+            </span>
+          </div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:0.78rem;" onclick="toggleMergePanel(${idx})">دمج / استبدال</button>
+            <button class="btn btn-danger btn-sm" style="padding:3px 8px; font-size:0.78rem;" onclick="deleteStaffCompletely('${escapeHtml(s.name).replace(/'/g, "\'")}', ${s.count})">حذف</button>
+          </div>
+          <div id="mergePanel_${idx}" class="merge-panel hidden">
+            <span style="font-size:0.79rem; font-weight:700; color:var(--danger);">استبدال هذا الاسم بالاسم الصحيح:</span>
+            <select id="mergeTarget_${idx}" style="padding:4px 7px; font-size:0.8rem; max-width:240px;">
+              <option value="">-- اختر الاسم الرباعي المعتمد --</option>
+              ${otherOptions}
+            </select>
+            <button class="btn btn-primary btn-sm" style="padding:4px 10px; font-size:0.78rem;" onclick="executeStaffMerge('${escapeHtml(s.name).replace(/'/g, "\'")}', ${idx})">تأكيد الدمج والحذف</button>
+          </div>
         </div>
-        <button class="btn btn-danger btn-sm" style="padding:3px 8px;" onclick="removeCustomStaff(${idx})">حذف</button>
-      </div>
-    `).join("");
+      `;
+    }).join("");
+  }
+
+  function toggleMergePanel(idx) {
+    const el = document.getElementById("mergePanel_" + idx);
+    if (el) el.classList.toggle("hidden");
+  }
+
+  async function executeStaffMerge(oldName, idx) {
+    const selectEl = document.getElementById("mergeTarget_" + idx);
+    const targetName = selectEl ? selectEl.value.trim() : "";
+    if (!targetName) {
+      alert("يرجى اختيار الاسم الصحيح المعتمد من القائمة أولاً.");
+      return;
+    }
+    if (!confirm(`سيتم استبدال الاسم:\n"${oldName}"\nبالاسم المعتمد:\n"${targetName}"\nفي جميع سجلات المقررات والمدققات وحذف الاسم المكرر. هل أنتِ متأكدة؟`)) return;
+
+    const updatedRecords = records.map(r => {
+      let changed = false;
+      const copy = { ...r };
+      if ((copy.teacher || "").trim() === oldName) {
+        copy.teacher = targetName;
+        changed = true;
+      }
+      if ((copy.auditor || "").trim() === oldName) {
+        copy.auditor = targetName;
+        changed = true;
+      }
+      if (changed) copy.updatedAt = new Date().toISOString();
+      return copy;
+    });
+
+    customStaff = customStaff.filter(s => (s.name || "").trim() !== oldName);
+    localStorage.setItem(STAFF_STORAGE_KEY, JSON.stringify(customStaff));
+    if (isCloudEnabled && db) {
+      await db.collection(SETTINGS_DOC).doc("custom_staff").set({ list: customStaff });
+    }
+
+    await saveAllRecords(updatedRecords);
+    renderAllStaffList();
+    alert(`تم دمج الاسم بنجاح في جميع السجلات وحذف التكرار.`);
+  }
+
+  async function deleteStaffCompletely(staffName, fileCount) {
+    const msg = fileCount > 0
+      ? `تنبيه: المعلمة "${staffName}" مسجلة حالياً في ${fileCount} ملف.\nفي حال الحذف سيتم إزالة اسمها من تلك الملفات ومن قوائم المدققات نهائياً.\n(إذا أردتِ استبدال اسمها الثلاثي بالرباعي استخدمي زر "دمج / استبدال").\n\nهل تريدين المتابعة بالحذف النهائي؟`
+      : `هل أنتِ متأكدة من حذف "${staffName}" من قوائم النظام؟`;
+    if (!confirm(msg)) return;
+
+    customStaff = customStaff.filter(s => (s.name || "").trim() !== staffName);
+    localStorage.setItem(STAFF_STORAGE_KEY, JSON.stringify(customStaff));
+    if (isCloudEnabled && db) {
+      await db.collection(SETTINGS_DOC).doc("custom_staff").set({ list: customStaff });
+    }
+
+    const updatedRecords = records.map(r => {
+      let changed = false;
+      const copy = { ...r };
+      if ((copy.teacher || "").trim() === staffName) {
+        copy.teacher = "";
+        changed = true;
+      }
+      if ((copy.auditor || "").trim() === staffName) {
+        copy.auditor = "";
+        changed = true;
+      }
+      if (changed) copy.updatedAt = new Date().toISOString();
+      return copy;
+    });
+
+    await saveAllRecords(updatedRecords);
+    renderAllStaffList();
+    alert(`تم حذف "${staffName}" من النظام بنجاح.`);
   }
 
   async function addCustomStaff() {
@@ -1491,17 +1651,7 @@
     }
     nameInput.value = "";
     deptInput.value = "";
-    renderCustomStaffList();
-    renderTable();
-  }
-
-  async function removeCustomStaff(idx) {
-    customStaff.splice(idx, 1);
-    localStorage.setItem(STAFF_STORAGE_KEY, JSON.stringify(customStaff));
-    if (isCloudEnabled && db) {
-      await db.collection(SETTINGS_DOC).doc("custom_staff").set({ list: customStaff });
-    }
-    renderCustomStaffList();
+    renderAllStaffList();
     renderTable();
   }
 
@@ -1759,10 +1909,11 @@
 
     listToRender.forEach(({ item, idx }, displayIdx) => {
       const st = getStatus(item);
-      const canEditAuditor = profile.isAmna || (profile.isMember && !item.audited);
-      const canEditAmnaFields = profile.isAmna;
+      const canEditAuditor = profile.canAudit || (profile.isMember && !item.audited);
+      const canEditAuditWorkflow = profile.canAudit;
+      const canEditAdminOnly = profile.isAmna;
       const approvalAllowed = canBeApproved(item);
-      const canTickApproved = profile.isAmna && approvalAllowed;
+      const canTickApproved = profile.canAudit && approvalAllowed;
 
       const hasConflict = checkDeptConflict(item.department, item.auditor) || (item.teacher && item.auditor && item.teacher.trim() === item.auditor.trim());
       const isSuspiciousExtra = !item.department || !item.teacher || !item.section;
@@ -1786,10 +1937,10 @@
         readyCellHtml = `
           <div class="cell-stack">
             <label class="toggle-check">
-              <input type="checkbox" ${item.ready ? "checked" : ""} ${!canEditAmnaFields ? "disabled" : ""}
+              <input type="checkbox" ${item.ready ? "checked" : ""} ${!canEditAuditWorkflow ? "disabled" : ""}
                 onchange="handleReadyToggle(${idx}, this.checked)" />
             </label>
-            ${item.ready ? `<input type="date" class="table-date" value="${item.readyDate || ''}" ${!canEditAmnaFields ? 'disabled' : ''}
+            ${item.ready ? `<input type="date" class="table-date" value="${item.readyDate || ''}" ${!canEditAuditWorkflow ? 'disabled' : ''}
               onchange="updateRecordChanges(${idx}, {readyDate: this.value})" />` : ""}
           </div>
         `;
@@ -1800,10 +1951,10 @@
         auditedCellHtml = `
           <div class="cell-stack">
             <label class="toggle-check">
-              <input type="checkbox" ${item.audited ? "checked" : ""} ${!canEditAmnaFields ? "disabled" : ""}
+              <input type="checkbox" ${item.audited ? "checked" : ""} ${!canEditAuditWorkflow ? "disabled" : ""}
                 onchange="handleAuditedToggle(${idx}, this.checked)" />
             </label>
-            ${item.audited ? `<input type="date" class="table-date" value="${item.auditedDate || ''}" ${!canEditAmnaFields ? 'disabled' : ''}
+            ${item.audited ? `<input type="date" class="table-date" value="${item.auditedDate || ''}" ${!canEditAuditWorkflow ? 'disabled' : ''}
               onchange="updateRecordChanges(${idx}, {auditedDate: this.value})" />` : ""}
           </div>
         `;
@@ -1821,7 +1972,7 @@
           const resVal = item.auditResult || "بدون اخطاء";
           const showFixBox = isMistakeType(resVal);
           resultCellHtml = `
-            <select class="table-select" ${!canEditAmnaFields ? "disabled" : ""} onchange="handleAuditResultChange(${idx}, this.value)">
+            <select class="table-select" ${!canEditAuditWorkflow ? "disabled" : ""} onchange="handleAuditResultChange(${idx}, this.value)">
               <option value="بدون اخطاء" ${resVal === "بدون اخطاء" ? "selected" : ""}>بدون اخطاء</option>
               <option value="اخطاء لا تغير الدرجة" ${resVal === "اخطاء لا تغير الدرجة" ? "selected" : ""}>اخطاء لا تغير الدرجة</option>
               <option value="اخطاء تغير الدرجة" ${resVal === "اخطاء تغير الدرجة" ? "selected" : ""}>اخطاء تغير الدرجة</option>
@@ -1829,11 +1980,11 @@
             ${showFixBox ? `
               <div class="fix-box ${item.errorFixed ? 'fixed' : ''}">
                 <label class="toggle-check" style="justify-content:flex-start; color:${item.errorFixed ? 'var(--success)' : 'var(--danger)'};">
-                  <input type="checkbox" ${item.errorFixed ? "checked" : ""} ${!canEditAmnaFields ? "disabled" : ""}
+                  <input type="checkbox" ${item.errorFixed ? "checked" : ""} ${!canEditAuditWorkflow ? "disabled" : ""}
                     onchange="handleErrorFixedToggle(${idx}, this.checked)" />
                   <span>تم تعديل الأخطاء؟</span>
                 </label>
-                <input type="text" class="table-note" value="${escapeHtml(item.errorNote || '')}" ${!canEditAmnaFields ? "disabled" : ""}
+                <input type="text" class="table-note" value="${escapeHtml(item.errorNote || '')}" ${!canEditAuditWorkflow ? "disabled" : ""}
                   placeholder="وصف مختصر للخطأ (اختياري)..."
                   onchange="updateRecordChanges(${idx}, {errorNote: this.value})" />
               </div>
@@ -1854,13 +2005,13 @@
                 onchange="handleApprovedToggle(${idx}, this.checked)" />
               <span style="font-size:0.74rem; color:${approvalAllowed ? 'var(--primary)' : 'var(--muted)'};">${approvalAllowed ? (item.approved ? 'معتمد' : 'جاهز') : 'مقفل'}</span>
             </label>
-            ${item.approved ? `<input type="date" class="table-date" value="${item.approvedDate || ''}" ${!canEditAmnaFields ? 'disabled' : ''}
+            ${item.approved ? `<input type="date" class="table-date" value="${item.approvedDate || ''}" ${!canEditAuditWorkflow ? 'disabled' : ''}
               onchange="updateRecordChanges(${idx}, {approvedDate: this.value})" />` : ""}
           </div>
         `;
       }
 
-      const deleteCellHtml = (!printMode && canEditAmnaFields)
+      const deleteCellHtml = (!printMode && canEditAdminOnly)
         ? `<td class="no-print"><button class="btn btn-danger btn-sm" style="padding:3px 7px;" title="حذف الصف" onclick="deleteSingleRow(${idx})">✕</button></td>`
         : "";
 
@@ -1873,7 +2024,7 @@
         <td class="${showCol('section') ? '' : 'hidden'}">${escapeHtml(item.section || "-")}</td>
         <td class="${showCol('department') ? '' : 'hidden'}">${escapeHtml(item.department || "-")}</td>
         <td class="${showCol('teacher') ? '' : 'hidden'}">${
-          (!printMode && canEditAmnaFields)
+          (!printMode && canEditAdminOnly)
             ? `<input type="text" class="table-note" style="min-width:130px; margin-top:0; font-weight:700;" value="${escapeHtml(item.teacher || '')}" placeholder="اسم المعلمة..." onchange="updateRecordChanges(${idx}, {teacher: this.value.trim()})" />`
             : escapeHtml(item.teacher || "-")
         }</td>
