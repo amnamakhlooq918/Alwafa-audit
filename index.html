@@ -1516,18 +1516,22 @@
     document.getElementById("staffModal").classList.add("hidden");
   }
 
+  let currentFilteredStaff = [];
+
   function renderAllStaffList() {
     const box = document.getElementById("allStaffList");
     const q = (document.getElementById("staffSearchInput").value || "").trim().toLowerCase();
     const allStaff = getAllUniqueStaff();
-    const filtered = q ? allStaff.filter(s => s.name.toLowerCase().includes(q) || s.department.toLowerCase().includes(q)) : allStaff;
+    currentFilteredStaff = q
+      ? allStaff.filter(s => s.name.toLowerCase().includes(q) || s.department.toLowerCase().includes(q))
+      : allStaff;
 
-    if (filtered.length === 0) {
+    if (currentFilteredStaff.length === 0) {
       box.innerHTML = '<p style="color:var(--muted); font-size:0.85rem; text-align:center; padding:10px;">لا توجد أسماء مطابقة.</p>';
       return;
     }
 
-    box.innerHTML = filtered.map((s, idx) => {
+    box.innerHTML = currentFilteredStaff.map((s, idx) => {
       const otherOptions = allStaff
         .filter(other => other.name !== s.name)
         .map(other => `<option value="${escapeHtml(other.name)}">${escapeHtml(other.name)}</option>`)
@@ -1542,8 +1546,8 @@
             </span>
           </div>
           <div style="display:flex; gap:5px;">
-            <button class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:0.78rem;" onclick="toggleMergePanel(${idx})">دمج / استبدال</button>
-            <button class="btn btn-danger btn-sm" style="padding:3px 8px; font-size:0.78rem;" onclick="deleteStaffCompletely('${escapeHtml(s.name).replace(/'/g, "\'")}', ${s.count})">حذف</button>
+            <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px; font-size:0.78rem;" onclick="toggleMergePanel(${idx})">دمج / استبدال</button>
+            <button type="button" class="btn btn-danger btn-sm" style="padding:3px 8px; font-size:0.78rem;" onclick="deleteStaffByIdx(${idx})">حذف</button>
           </div>
           <div id="mergePanel_${idx}" class="merge-panel hidden">
             <span style="font-size:0.79rem; font-weight:700; color:var(--danger);">استبدال هذا الاسم بالاسم الصحيح:</span>
@@ -1551,7 +1555,7 @@
               <option value="">-- اختر الاسم الرباعي المعتمد --</option>
               ${otherOptions}
             </select>
-            <button class="btn btn-primary btn-sm" style="padding:4px 10px; font-size:0.78rem;" onclick="executeStaffMerge('${escapeHtml(s.name).replace(/'/g, "\'")}', ${idx})">تأكيد الدمج والحذف</button>
+            <button type="button" class="btn btn-primary btn-sm" style="padding:4px 10px; font-size:0.78rem;" onclick="executeStaffMergeByIdx(${idx})">تأكيد الدمج والحذف</button>
           </div>
         </div>
       `;
@@ -1563,9 +1567,13 @@
     if (el) el.classList.toggle("hidden");
   }
 
-  async function executeStaffMerge(oldName, idx) {
+  async function executeStaffMergeByIdx(idx) {
+    const item = currentFilteredStaff[idx];
+    if (!item) return;
+    const oldName = (item.name || "").trim();
     const selectEl = document.getElementById("mergeTarget_" + idx);
     const targetName = selectEl ? selectEl.value.trim() : "";
+
     if (!targetName) {
       alert("يرجى اختيار الاسم الصحيح المعتمد من القائمة أولاً.");
       return;
@@ -1595,10 +1603,15 @@
 
     await saveAllRecords(updatedRecords);
     renderAllStaffList();
-    alert(`تم دمج الاسم بنجاح في جميع السجلات وحذف التكرار.`);
+    alert("تم دمج الاسم بنجاح في جميع السجلات وحذف التكرار.");
   }
 
-  async function deleteStaffCompletely(staffName, fileCount) {
+  async function deleteStaffByIdx(idx) {
+    const item = currentFilteredStaff[idx];
+    if (!item) return;
+    const staffName = (item.name || "").trim();
+    const fileCount = item.count || 0;
+
     const msg = fileCount > 0
       ? `تنبيه: المعلمة "${staffName}" مسجلة حالياً في ${fileCount} ملف.\nفي حال الحذف سيتم إزالة اسمها من تلك الملفات ومن قوائم المدققات نهائياً.\n(إذا أردتِ استبدال اسمها الثلاثي بالرباعي استخدمي زر "دمج / استبدال").\n\nهل تريدين المتابعة بالحذف النهائي؟`
       : `هل أنتِ متأكدة من حذف "${staffName}" من قوائم النظام؟`;
