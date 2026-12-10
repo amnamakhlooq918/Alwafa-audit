@@ -7,269 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js">
-  /* Final Committee Report & Continuous Notes */
-  const FINAL_REPORT_STORAGE_KEY = "alwafa_audit_final_report_v8";
-  const DEFAULT_FINAL_REPORT_DRAFT = {
-    academicYear: "2025-2026",
-    semester: "الفصل الدراسي الثاني",
-    dateRange: "",
-    committeeIntro: "ضمن أعمال لجنة التدقيق الداخلي بمدرسة الوفاء الثانوية للبنات برئاسة المديرة المساعدة وتنسيق أ. آمنة إبراهيم مخلوق وعضوية كل من أ. أمل أنور وأ. رشا كايد ومنسقات الأقسام والمعلمات الأوليات، باشرت لجنة التدقيق أعمالها لمتابعة وتدقيق ملفات المقررات الدراسية وفق استمارات التدقيق المعتمدة.",
-    auditNotes: "تنظيم ملفات الأدلة.\nالتزام أغلب المعلمات بتوفير الأدلة المطلوبة.\nدقة أغلب المعلمات في رصد الدرجات للطالبات.\nتفعيل التدقيق الداخلي في الأقسام.",
-    errorCauses: "عدم رصد بعض درجات المهام.\nعدم الدقة في رصد الدرجات.\nعدم تفعيل دور المراجع داخل الأقسام بصورة كاملة.",
-    recommendations: "توجيه معلمات المقررات بوضع معلومات واضحة وصحيحة على كشوف الإكسل.\nتفعيل دور المراجع داخل القسم ومنسق القسم بصورة أكثر فاعلية لتجنب الأخطاء.\nتوخي الدقة في تصويب استجابات الطالبات ومراجعة الرصد النهائي.\nتعبئة استمارة رصد الخطأ كاملة وتوضيح سبب الخطأ والدرجة قبل وبعد التعديل."
-  };
-  let finalReportDraft = { ...DEFAULT_FINAL_REPORT_DRAFT };
-  try {
-    const savedDraft = localStorage.getItem(FINAL_REPORT_STORAGE_KEY);
-    if (savedDraft) finalReportDraft = { ...DEFAULT_FINAL_REPORT_DRAFT, ...JSON.parse(savedDraft) };
-  } catch (e) {}
-
-  let draftSaveTimer = null;
-  function debouncedSaveFinalDraft() {
-    const statusEl = document.getElementById("notesSyncStatus");
-    if (statusEl) statusEl.textContent = "جارٍ الحفظ التلقائي...";
-    clearTimeout(draftSaveTimer);
-    draftSaveTimer = setTimeout(() => {
-      autoSaveFinalReportDraft();
-    }, 650);
-  }
-
-  function populateFinalReportForm() {
-    document.getElementById("frAcademicYear").value = finalReportDraft.academicYear || "";
-    document.getElementById("frSemester").value = finalReportDraft.semester || "الفصل الدراسي الثاني";
-    document.getElementById("frDateRange").value = finalReportDraft.dateRange || "";
-    document.getElementById("frCommitteeIntro").value = finalReportDraft.committeeIntro || "";
-    document.getElementById("frAuditNotes").value = finalReportDraft.auditNotes || "";
-    document.getElementById("frErrorCauses").value = finalReportDraft.errorCauses || "";
-    document.getElementById("frRecommendations").value = finalReportDraft.recommendations || "";
-  }
-
-  function openFinalReportModal() {
-    const profile = USER_PROFILES[currentUserKey] || USER_PROFILES.amna;
-    populateFinalReportForm();
-    document.getElementById("frCreatorTag").textContent = "مُعدّ التقرير: " + profile.name;
-    document.getElementById("finalReportModal").classList.remove("hidden");
-  }
-
-  function closeFinalReportModal() {
-    document.getElementById("finalReportModal").classList.add("hidden");
-  }
-
-  async function autoSaveFinalReportDraft() {
-    finalReportDraft = {
-      academicYear: document.getElementById("frAcademicYear").value.trim(),
-      semester: document.getElementById("frSemester").value,
-      dateRange: document.getElementById("frDateRange").value.trim(),
-      committeeIntro: document.getElementById("frCommitteeIntro").value.trim(),
-      auditNotes: document.getElementById("frAuditNotes").value,
-      errorCauses: document.getElementById("frErrorCauses").value,
-      recommendations: document.getElementById("frRecommendations").value,
-      updatedAt: new Date().toISOString()
-    };
-    localStorage.setItem(FINAL_REPORT_STORAGE_KEY, JSON.stringify(finalReportDraft));
-    if (isCloudEnabled && db) {
-      try {
-        await db.collection(SETTINGS_DOC).doc("final_report_draft").set(finalReportDraft);
-      } catch (e) {}
-    }
-    const statusEl = document.getElementById("notesSyncStatus");
-    if (statusEl) statusEl.textContent = "✓ تم الحفظ السحابي التلقائي";
-  }
-
-  async function saveFinalReportDraftNow() {
-    await autoSaveFinalReportDraft();
-    alert("تم حفظ الملاحظات والتوصيات سحابياً بنجاح! ستظهر فوراً لدى باقي عضوات اللجنة.");
-  }
-
-  function textLinesToHtmlList(text) {
-    const lines = String(text || "")
-      .split(/
-?
-/)
-      .map(l => l.replace(/^[-•*\d.]+\s*/, "").trim())
-      .filter(Boolean);
-    if (lines.length === 0) return "<p style='color:#64748b;'>— لا توجد بنود مسجلة —</p>";
-    return `<ul class="fr-list">${lines.map(l => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
-  }
-
-  async function generateAndPrintFinalReport() {
-    await autoSaveFinalReportDraft();
-    const profile = USER_PROFILES[currentUserKey] || USER_PROFILES.amna;
-    const yearStr = finalReportDraft.academicYear || "2025-2026";
-    const semStr = finalReportDraft.semester || "الفصل الدراسي الثاني";
-    const dateRangeStr = finalReportDraft.dateRange ? ` (${escapeHtml(finalReportDraft.dateRange)})` : "";
-    const includeDist = document.getElementById("frIncludeDistribution").checked;
-
-    // Live statistics calculation
-    const totalFiles = records.length;
-    const auditedFiles = records.filter(r => r.audited).length;
-    const approvedFiles = records.filter(r => r.approved).length;
-    const totalMistakeRecords = records.filter(r => isMistakeType(r.auditResult)).length;
-    const fixedMistakeRecords = records.filter(r => isMistakeType(r.auditResult) && r.errorFixed).length;
-    const pendingMistakeRecords = records.filter(r => isPendingMistake(r)).length;
-    const mistakePct = totalFiles > 0 ? ((totalMistakeRecords / totalFiles) * 100).toFixed(1) : "0.0";
-
-    // Auditor stats
-    const auditorMap = new Map();
-    records.forEach(r => {
-      const a = (r.auditor || "").trim();
-      if (!a) return;
-      if (!auditorMap.has(a)) auditorMap.set(a, { total: 0, audited: 0, courses: [] });
-      const entry = auditorMap.get(a);
-      entry.total += 1;
-      if (r.audited) entry.audited += 1;
-      entry.courses.push(`${r.course} (شعبة ${r.section} - أ. ${r.teacher || "-"})`);
-    });
-    const auditorsCount = auditorMap.size;
-    const countsArr = Array.from(auditorMap.values()).map(v => v.total);
-    const maxFiles = countsArr.length ? Math.max(...countsArr) : 0;
-    const minFiles = countsArr.length ? Math.min(...countsArr) : 0;
-    const avgFiles = countsArr.length ? (countsArr.reduce((s, x) => s + x, 0) / countsArr.length).toFixed(1) : "0";
-
-    // Department error breakdown table
-    const deptMap = new Map();
-    records.forEach(r => {
-      const dept = (r.department || "غير محدد").trim();
-      if (!deptMap.has(dept)) deptMap.set(dept, { total: 0, audited: 0, mistakes: 0, fixed: 0 });
-      const d = deptMap.get(dept);
-      d.total += 1;
-      if (r.audited) d.audited += 1;
-      if (isMistakeType(r.auditResult)) {
-        d.mistakes += 1;
-        if (r.errorFixed) d.fixed += 1;
-      }
-    });
-
-    let deptRowsHtml = "";
-    let dIdx = 1;
-    Array.from(deptMap.entries())
-      .sort((a, b) => a[0].localeCompare(b[0], "ar"))
-      .forEach(([deptName, d]) => {
-        const pct = d.total > 0 ? Math.round((d.mistakes / d.total) * 100) : 0;
-        deptRowsHtml += `
-          <tr>
-            <td>${dIdx++}</td>
-            <td><strong>${escapeHtml(deptName)}</strong></td>
-            <td>${d.total}</td>
-            <td>${d.audited}</td>
-            <td>${d.mistakes}</td>
-            <td>${d.fixed}</td>
-            <td>${pct}%</td>
-          </tr>
-        `;
-      });
-
-    // Optional Attachment: Final Auditor Distribution Table
-    let attachmentHtml = "";
-    if (includeDist) {
-      let distRowsHtml = "";
-      let aIdx = 1;
-      Array.from(auditorMap.entries())
-        .sort((a, b) => a[0].localeCompare(b[0], "ar"))
-        .forEach(([audName, info]) => {
-          distRowsHtml += `
-            <tr>
-              <td>${aIdx++}</td>
-              <td><strong>${escapeHtml(audName)}</strong></td>
-              <td>${info.total}</td>
-              <td>${info.audited}</td>
-              <td>${escapeHtml(info.courses.join(" ، "))}</td>
-            </tr>
-          `;
-        });
-      attachmentHtml = `
-        <div class="fr-page-break"></div>
-        <div class="fr-header">
-          <h1>مرفق التقرير الختامي: التوزيعة النهائية للمدققات</h1>
-          <h2>لجنة التدقيق الداخلي — ${escapeHtml(semStr)} للعام الدراسي ${escapeHtml(yearStr)}</h2>
-        </div>
-        <table class="fr-table">
-          <thead>
-            <tr>
-              <th style="width:36px;">ت</th>
-              <th style="width:190px;">اسم المعلمة المدققة</th>
-              <th style="width:75px;">عدد الملفات</th>
-              <th style="width:75px;">المدقق فعلياً</th>
-              <th>المقررات والشعب المسندة للتدقيق</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${distRowsHtml || '<tr><td colspan="5" style="text-align:center;">لا توجد بيانات توزيع مسجلة حالياً.</td></tr>'}
-          </tbody>
-        </table>
-      `;
-    }
-
-    const reportDateFormatted = new Date().toLocaleDateString("ar-BH", { dateStyle: "full" });
-    const sheetEl = document.getElementById("finalReportSheet");
-    sheetEl.innerHTML = `
-      <div class="fr-header">
-        <h1>لجنة التدقيق الداخلي — العام الدراسي ${escapeHtml(yearStr)} (${escapeHtml(semStr)})</h1>
-        <h2>التقرير الختامي لأعمال اللجنة — مدرسة الوفاء الثانوية للبنات</h2>
-      </div>
-
-      <div class="fr-section">
-        <p>${escapeHtml(finalReportDraft.committeeIntro)}${dateRangeStr}</p>
-        <p style="margin-top:6px;">
-          وقد بلغ عدد المعلمات المدققات <strong>${auditorsCount}</strong> معلمة مدققة لعدد <strong>${totalFiles}</strong> ملف مقرر دراسي (تم تدقيق <strong>${auditedFiles}</strong> ملف واعتماد <strong>${approvedFiles}</strong> ملف للتسجيل).
-          تفاوت عدد الملفات للمعلمات بحد أعلى <strong>${maxFiles}</strong> ملفات وحد أدنى <strong>${minFiles}</strong> ملف، بمتوسط <strong>${avgFiles}</strong> ملف لكل معلمة${includeDist ? " (مرفق التوزيعة النهائية للمدققات)" : ""}.
-        </p>
-      </div>
-
-      <div class="fr-section">
-        <h3>أولاً: ملاحظات أثناء عملية التدقيق</h3>
-        ${textLinesToHtmlList(finalReportDraft.auditNotes)}
-      </div>
-
-      <div class="fr-section">
-        <h3>ثانياً: الأخطاء والنواقص المرصودة أثناء عملية التدقيق</h3>
-        <p style="margin-bottom:6px;">
-          فيما يتعلق بالملاحظات والأخطاء المرصودة أثناء التدقيق، فقد تم تسجيل <strong>${totalMistakeRecords}</strong> حالة بنسبة <strong>${mistakePct}%</strong> من إجمالي الملفات الكلي (تم تعديل واستكمال <strong>${fixedMistakeRecords}</strong> حالة، والمتبقي قيد التعديل <strong>${pendingMistakeRecords}</strong> حالة)، بالتفصيل التالي حسب الأقسام العلمية:
-        </p>
-        <table class="fr-table">
-          <thead>
-            <tr>
-              <th style="width:36px;">ت</th>
-              <th>القسم العلمي</th>
-              <th>عدد الملفات</th>
-              <th>الملفات المدققة</th>
-              <th>عدد الأخطاء/النواقص</th>
-              <th>تم تعديله</th>
-              <th>نسبة الأخطاء</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${deptRowsHtml}
-          </tbody>
-        </table>
-        <p style="font-weight:700; margin-top:6px;">فيما لوحظ أن أغلب الأخطاء المرصودة كان سببها:</p>
-        ${textLinesToHtmlList(finalReportDraft.errorCauses)}
-      </div>
-
-      <div class="fr-section">
-        <h3>ثالثاً: التوصيات</h3>
-        ${textLinesToHtmlList(finalReportDraft.recommendations)}
-      </div>
-
-      <div class="fr-footer">
-        <div>أُعدّ التقرير بواسطة: ${escapeHtml(profile.name)}</div>
-        <div>تاريخ الإصدار: ${escapeHtml(reportDateFormatted)}</div>
-      </div>
-
-      ${attachmentHtml}
-    `;
-
-    closeFinalReportModal();
-    document.body.classList.add("printing-final-report");
-    setTimeout(() => {
-      window.print();
-      setTimeout(() => {
-        document.body.classList.remove("printing-final-report");
-      }, 400);
-    }, 180);
-  }
-</script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f6f8fb;
@@ -1272,7 +1010,6 @@
     <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
       يمكنكِ تسجيل الملاحظات والتوصيات أولاً بأول طوال أيام التدقيق (تُحفظ تلقائياً على السحابة بين أ. آمنة، أ. أمل، وأ. رشا)، وفي ختام الأعمال يولّد النظام التقرير الرسمي بالإحصائيات الحية مع مرفق توزيعة المدققات.
     </p>
-
     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-bottom:12px; background:var(--bg); padding:12px; border-radius:9px; border:1px solid var(--border);">
       <div>
         <label for="frAcademicYear">السنة الدراسية</label>
@@ -1290,27 +1027,22 @@
         <input type="text" id="frDateRange" placeholder="مثال: من الأحد 19 أبريل إلى الخميس 28 أبريل 2026" onchange="autoSaveFinalReportDraft()" />
       </div>
     </div>
-
     <div class="form-group">
       <label for="frCommitteeIntro">الديباجة وأعضاء اللجنة (تُحفظ وتُعدّل حسب الحاجة)</label>
       <textarea id="frCommitteeIntro" rows="3" onchange="autoSaveFinalReportDraft()"></textarea>
     </div>
-
     <div class="form-group">
       <label for="frAuditNotes">1. ملاحظات أثناء عملية التدقيق (سجّلي كل نقطة في سطر جديد طوال أيام التدقيق):</label>
       <textarea id="frAuditNotes" rows="5" placeholder="مثال:&#10;تنظيم ملفات الأدلة.&#10;التزام أغلب المعلمات بتوفير الأدلة المطلوبة.&#10;دقة أغلب المعلمات في رصد الدرجات للطالبات." oninput="debouncedSaveFinalDraft()"></textarea>
     </div>
-
     <div class="form-group">
       <label for="frErrorCauses">2. أبرز أسباب الأخطاء المرصودة أثناء التدقيق (كل سبب في سطر):</label>
       <textarea id="frErrorCauses" rows="3" placeholder="مثال:&#10;عدم رصد درجات المهام.&#10;عدم الدقة في رصد الدرجات." oninput="debouncedSaveFinalDraft()"></textarea>
     </div>
-
     <div class="form-group">
       <label for="frRecommendations">3. التوصيات المقترحة (كل توصية في سطر جديد):</label>
       <textarea id="frRecommendations" rows="6" placeholder="مثال:&#10;توجيه معلمات المقررات بوضع معلومات واضحة وصحيحة على كشوف الإكسل.&#10;تفعيل دور المراجع داخل القسم ومنسق القسم بصورة أكثر فاعلية." oninput="debouncedSaveFinalDraft()"></textarea>
     </div>
-
     <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; background:#ebf8ff; padding:10px 12px; border-radius:8px; border:1px solid #90cdf4; margin-bottom:14px;">
       <label style="display:flex; align-items:center; gap:7px; margin:0; cursor:pointer; font-size:0.86rem;">
         <input type="checkbox" id="frIncludeDistribution" checked style="width:17px; height:17px;" />
@@ -1318,7 +1050,6 @@
       </label>
       <span id="frCreatorTag" style="font-size:0.82rem; color:var(--primary); font-weight:700; margin-right:auto;"></span>
     </div>
-
     <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
       <button type="button" class="btn btn-outline btn-sm" onclick="saveFinalReportDraftNow()">حفظ المسودة الآن</button>
       <div style="display:flex; gap:8px;">
@@ -1398,532 +1129,8 @@
 <div id="finalReportSheet" class="final-report-sheet"></div>
 
 <!-- Firebase SDKs -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
-  /* Final Committee Report & Continuous Notes */
-  const FINAL_REPORT_STORAGE_KEY = "alwafa_audit_final_report_v8";
-  const DEFAULT_FINAL_REPORT_DRAFT = {
-    academicYear: "2025-2026",
-    semester: "الفصل الدراسي الثاني",
-    dateRange: "",
-    committeeIntro: "ضمن أعمال لجنة التدقيق الداخلي بمدرسة الوفاء الثانوية للبنات برئاسة المديرة المساعدة وتنسيق أ. آمنة إبراهيم مخلوق وعضوية كل من أ. أمل أنور وأ. رشا كايد ومنسقات الأقسام والمعلمات الأوليات، باشرت لجنة التدقيق أعمالها لمتابعة وتدقيق ملفات المقررات الدراسية وفق استمارات التدقيق المعتمدة.",
-    auditNotes: "تنظيم ملفات الأدلة.\nالتزام أغلب المعلمات بتوفير الأدلة المطلوبة.\nدقة أغلب المعلمات في رصد الدرجات للطالبات.\nتفعيل التدقيق الداخلي في الأقسام.",
-    errorCauses: "عدم رصد بعض درجات المهام.\nعدم الدقة في رصد الدرجات.\nعدم تفعيل دور المراجع داخل الأقسام بصورة كاملة.",
-    recommendations: "توجيه معلمات المقررات بوضع معلومات واضحة وصحيحة على كشوف الإكسل.\nتفعيل دور المراجع داخل القسم ومنسق القسم بصورة أكثر فاعلية لتجنب الأخطاء.\nتوخي الدقة في تصويب استجابات الطالبات ومراجعة الرصد النهائي.\nتعبئة استمارة رصد الخطأ كاملة وتوضيح سبب الخطأ والدرجة قبل وبعد التعديل."
-  };
-  let finalReportDraft = { ...DEFAULT_FINAL_REPORT_DRAFT };
-  try {
-    const savedDraft = localStorage.getItem(FINAL_REPORT_STORAGE_KEY);
-    if (savedDraft) finalReportDraft = { ...DEFAULT_FINAL_REPORT_DRAFT, ...JSON.parse(savedDraft) };
-  } catch (e) {}
-
-  let draftSaveTimer = null;
-  function debouncedSaveFinalDraft() {
-    const statusEl = document.getElementById("notesSyncStatus");
-    if (statusEl) statusEl.textContent = "جارٍ الحفظ التلقائي...";
-    clearTimeout(draftSaveTimer);
-    draftSaveTimer = setTimeout(() => {
-      autoSaveFinalReportDraft();
-    }, 650);
-  }
-
-  function populateFinalReportForm() {
-    document.getElementById("frAcademicYear").value = finalReportDraft.academicYear || "";
-    document.getElementById("frSemester").value = finalReportDraft.semester || "الفصل الدراسي الثاني";
-    document.getElementById("frDateRange").value = finalReportDraft.dateRange || "";
-    document.getElementById("frCommitteeIntro").value = finalReportDraft.committeeIntro || "";
-    document.getElementById("frAuditNotes").value = finalReportDraft.auditNotes || "";
-    document.getElementById("frErrorCauses").value = finalReportDraft.errorCauses || "";
-    document.getElementById("frRecommendations").value = finalReportDraft.recommendations || "";
-  }
-
-  function openFinalReportModal() {
-    const profile = USER_PROFILES[currentUserKey] || USER_PROFILES.amna;
-    populateFinalReportForm();
-    document.getElementById("frCreatorTag").textContent = "مُعدّ التقرير: " + profile.name;
-    document.getElementById("finalReportModal").classList.remove("hidden");
-  }
-
-  function closeFinalReportModal() {
-    document.getElementById("finalReportModal").classList.add("hidden");
-  }
-
-  async function autoSaveFinalReportDraft() {
-    finalReportDraft = {
-      academicYear: document.getElementById("frAcademicYear").value.trim(),
-      semester: document.getElementById("frSemester").value,
-      dateRange: document.getElementById("frDateRange").value.trim(),
-      committeeIntro: document.getElementById("frCommitteeIntro").value.trim(),
-      auditNotes: document.getElementById("frAuditNotes").value,
-      errorCauses: document.getElementById("frErrorCauses").value,
-      recommendations: document.getElementById("frRecommendations").value,
-      updatedAt: new Date().toISOString()
-    };
-    localStorage.setItem(FINAL_REPORT_STORAGE_KEY, JSON.stringify(finalReportDraft));
-    if (isCloudEnabled && db) {
-      try {
-        await db.collection(SETTINGS_DOC).doc("final_report_draft").set(finalReportDraft);
-      } catch (e) {}
-    }
-    const statusEl = document.getElementById("notesSyncStatus");
-    if (statusEl) statusEl.textContent = "✓ تم الحفظ السحابي التلقائي";
-  }
-
-  async function saveFinalReportDraftNow() {
-    await autoSaveFinalReportDraft();
-    alert("تم حفظ الملاحظات والتوصيات سحابياً بنجاح! ستظهر فوراً لدى باقي عضوات اللجنة.");
-  }
-
-  function textLinesToHtmlList(text) {
-    const lines = String(text || "")
-      .split(/
-?
-/)
-      .map(l => l.replace(/^[-•*\d.]+\s*/, "").trim())
-      .filter(Boolean);
-    if (lines.length === 0) return "<p style='color:#64748b;'>— لا توجد بنود مسجلة —</p>";
-    return `<ul class="fr-list">${lines.map(l => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
-  }
-
-  async function generateAndPrintFinalReport() {
-    await autoSaveFinalReportDraft();
-    const profile = USER_PROFILES[currentUserKey] || USER_PROFILES.amna;
-    const yearStr = finalReportDraft.academicYear || "2025-2026";
-    const semStr = finalReportDraft.semester || "الفصل الدراسي الثاني";
-    const dateRangeStr = finalReportDraft.dateRange ? ` (${escapeHtml(finalReportDraft.dateRange)})` : "";
-    const includeDist = document.getElementById("frIncludeDistribution").checked;
-
-    // Live statistics calculation
-    const totalFiles = records.length;
-    const auditedFiles = records.filter(r => r.audited).length;
-    const approvedFiles = records.filter(r => r.approved).length;
-    const totalMistakeRecords = records.filter(r => isMistakeType(r.auditResult)).length;
-    const fixedMistakeRecords = records.filter(r => isMistakeType(r.auditResult) && r.errorFixed).length;
-    const pendingMistakeRecords = records.filter(r => isPendingMistake(r)).length;
-    const mistakePct = totalFiles > 0 ? ((totalMistakeRecords / totalFiles) * 100).toFixed(1) : "0.0";
-
-    // Auditor stats
-    const auditorMap = new Map();
-    records.forEach(r => {
-      const a = (r.auditor || "").trim();
-      if (!a) return;
-      if (!auditorMap.has(a)) auditorMap.set(a, { total: 0, audited: 0, courses: [] });
-      const entry = auditorMap.get(a);
-      entry.total += 1;
-      if (r.audited) entry.audited += 1;
-      entry.courses.push(`${r.course} (شعبة ${r.section} - أ. ${r.teacher || "-"})`);
-    });
-    const auditorsCount = auditorMap.size;
-    const countsArr = Array.from(auditorMap.values()).map(v => v.total);
-    const maxFiles = countsArr.length ? Math.max(...countsArr) : 0;
-    const minFiles = countsArr.length ? Math.min(...countsArr) : 0;
-    const avgFiles = countsArr.length ? (countsArr.reduce((s, x) => s + x, 0) / countsArr.length).toFixed(1) : "0";
-
-    // Department error breakdown table
-    const deptMap = new Map();
-    records.forEach(r => {
-      const dept = (r.department || "غير محدد").trim();
-      if (!deptMap.has(dept)) deptMap.set(dept, { total: 0, audited: 0, mistakes: 0, fixed: 0 });
-      const d = deptMap.get(dept);
-      d.total += 1;
-      if (r.audited) d.audited += 1;
-      if (isMistakeType(r.auditResult)) {
-        d.mistakes += 1;
-        if (r.errorFixed) d.fixed += 1;
-      }
-    });
-
-    let deptRowsHtml = "";
-    let dIdx = 1;
-    Array.from(deptMap.entries())
-      .sort((a, b) => a[0].localeCompare(b[0], "ar"))
-      .forEach(([deptName, d]) => {
-        const pct = d.total > 0 ? Math.round((d.mistakes / d.total) * 100) : 0;
-        deptRowsHtml += `
-          <tr>
-            <td>${dIdx++}</td>
-            <td><strong>${escapeHtml(deptName)}</strong></td>
-            <td>${d.total}</td>
-            <td>${d.audited}</td>
-            <td>${d.mistakes}</td>
-            <td>${d.fixed}</td>
-            <td>${pct}%</td>
-          </tr>
-        `;
-      });
-
-    // Optional Attachment: Final Auditor Distribution Table
-    let attachmentHtml = "";
-    if (includeDist) {
-      let distRowsHtml = "";
-      let aIdx = 1;
-      Array.from(auditorMap.entries())
-        .sort((a, b) => a[0].localeCompare(b[0], "ar"))
-        .forEach(([audName, info]) => {
-          distRowsHtml += `
-            <tr>
-              <td>${aIdx++}</td>
-              <td><strong>${escapeHtml(audName)}</strong></td>
-              <td>${info.total}</td>
-              <td>${info.audited}</td>
-              <td>${escapeHtml(info.courses.join(" ، "))}</td>
-            </tr>
-          `;
-        });
-      attachmentHtml = `
-        <div class="fr-page-break"></div>
-        <div class="fr-header">
-          <h1>مرفق التقرير الختامي: التوزيعة النهائية للمدققات</h1>
-          <h2>لجنة التدقيق الداخلي — ${escapeHtml(semStr)} للعام الدراسي ${escapeHtml(yearStr)}</h2>
-        </div>
-        <table class="fr-table">
-          <thead>
-            <tr>
-              <th style="width:36px;">ت</th>
-              <th style="width:190px;">اسم المعلمة المدققة</th>
-              <th style="width:75px;">عدد الملفات</th>
-              <th style="width:75px;">المدقق فعلياً</th>
-              <th>المقررات والشعب المسندة للتدقيق</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${distRowsHtml || '<tr><td colspan="5" style="text-align:center;">لا توجد بيانات توزيع مسجلة حالياً.</td></tr>'}
-          </tbody>
-        </table>
-      `;
-    }
-
-    const reportDateFormatted = new Date().toLocaleDateString("ar-BH", { dateStyle: "full" });
-    const sheetEl = document.getElementById("finalReportSheet");
-    sheetEl.innerHTML = `
-      <div class="fr-header">
-        <h1>لجنة التدقيق الداخلي — العام الدراسي ${escapeHtml(yearStr)} (${escapeHtml(semStr)})</h1>
-        <h2>التقرير الختامي لأعمال اللجنة — مدرسة الوفاء الثانوية للبنات</h2>
-      </div>
-
-      <div class="fr-section">
-        <p>${escapeHtml(finalReportDraft.committeeIntro)}${dateRangeStr}</p>
-        <p style="margin-top:6px;">
-          وقد بلغ عدد المعلمات المدققات <strong>${auditorsCount}</strong> معلمة مدققة لعدد <strong>${totalFiles}</strong> ملف مقرر دراسي (تم تدقيق <strong>${auditedFiles}</strong> ملف واعتماد <strong>${approvedFiles}</strong> ملف للتسجيل).
-          تفاوت عدد الملفات للمعلمات بحد أعلى <strong>${maxFiles}</strong> ملفات وحد أدنى <strong>${minFiles}</strong> ملف، بمتوسط <strong>${avgFiles}</strong> ملف لكل معلمة${includeDist ? " (مرفق التوزيعة النهائية للمدققات)" : ""}.
-        </p>
-      </div>
-
-      <div class="fr-section">
-        <h3>أولاً: ملاحظات أثناء عملية التدقيق</h3>
-        ${textLinesToHtmlList(finalReportDraft.auditNotes)}
-      </div>
-
-      <div class="fr-section">
-        <h3>ثانياً: الأخطاء والنواقص المرصودة أثناء عملية التدقيق</h3>
-        <p style="margin-bottom:6px;">
-          فيما يتعلق بالملاحظات والأخطاء المرصودة أثناء التدقيق، فقد تم تسجيل <strong>${totalMistakeRecords}</strong> حالة بنسبة <strong>${mistakePct}%</strong> من إجمالي الملفات الكلي (تم تعديل واستكمال <strong>${fixedMistakeRecords}</strong> حالة، والمتبقي قيد التعديل <strong>${pendingMistakeRecords}</strong> حالة)، بالتفصيل التالي حسب الأقسام العلمية:
-        </p>
-        <table class="fr-table">
-          <thead>
-            <tr>
-              <th style="width:36px;">ت</th>
-              <th>القسم العلمي</th>
-              <th>عدد الملفات</th>
-              <th>الملفات المدققة</th>
-              <th>عدد الأخطاء/النواقص</th>
-              <th>تم تعديله</th>
-              <th>نسبة الأخطاء</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${deptRowsHtml}
-          </tbody>
-        </table>
-        <p style="font-weight:700; margin-top:6px;">فيما لوحظ أن أغلب الأخطاء المرصودة كان سببها:</p>
-        ${textLinesToHtmlList(finalReportDraft.errorCauses)}
-      </div>
-
-      <div class="fr-section">
-        <h3>ثالثاً: التوصيات</h3>
-        ${textLinesToHtmlList(finalReportDraft.recommendations)}
-      </div>
-
-      <div class="fr-footer">
-        <div>أُعدّ التقرير بواسطة: ${escapeHtml(profile.name)}</div>
-        <div>تاريخ الإصدار: ${escapeHtml(reportDateFormatted)}</div>
-      </div>
-
-      ${attachmentHtml}
-    `;
-
-    closeFinalReportModal();
-    document.body.classList.add("printing-final-report");
-    setTimeout(() => {
-      window.print();
-      setTimeout(() => {
-        document.body.classList.remove("printing-final-report");
-      }, 400);
-    }, 180);
-  }
-</script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">
-  /* Final Committee Report & Continuous Notes */
-  const FINAL_REPORT_STORAGE_KEY = "alwafa_audit_final_report_v8";
-  const DEFAULT_FINAL_REPORT_DRAFT = {
-    academicYear: "2025-2026",
-    semester: "الفصل الدراسي الثاني",
-    dateRange: "",
-    committeeIntro: "ضمن أعمال لجنة التدقيق الداخلي بمدرسة الوفاء الثانوية للبنات برئاسة المديرة المساعدة وتنسيق أ. آمنة إبراهيم مخلوق وعضوية كل من أ. أمل أنور وأ. رشا كايد ومنسقات الأقسام والمعلمات الأوليات، باشرت لجنة التدقيق أعمالها لمتابعة وتدقيق ملفات المقررات الدراسية وفق استمارات التدقيق المعتمدة.",
-    auditNotes: "تنظيم ملفات الأدلة.\nالتزام أغلب المعلمات بتوفير الأدلة المطلوبة.\nدقة أغلب المعلمات في رصد الدرجات للطالبات.\nتفعيل التدقيق الداخلي في الأقسام.",
-    errorCauses: "عدم رصد بعض درجات المهام.\nعدم الدقة في رصد الدرجات.\nعدم تفعيل دور المراجع داخل الأقسام بصورة كاملة.",
-    recommendations: "توجيه معلمات المقررات بوضع معلومات واضحة وصحيحة على كشوف الإكسل.\nتفعيل دور المراجع داخل القسم ومنسق القسم بصورة أكثر فاعلية لتجنب الأخطاء.\nتوخي الدقة في تصويب استجابات الطالبات ومراجعة الرصد النهائي.\nتعبئة استمارة رصد الخطأ كاملة وتوضيح سبب الخطأ والدرجة قبل وبعد التعديل."
-  };
-  let finalReportDraft = { ...DEFAULT_FINAL_REPORT_DRAFT };
-  try {
-    const savedDraft = localStorage.getItem(FINAL_REPORT_STORAGE_KEY);
-    if (savedDraft) finalReportDraft = { ...DEFAULT_FINAL_REPORT_DRAFT, ...JSON.parse(savedDraft) };
-  } catch (e) {}
-
-  let draftSaveTimer = null;
-  function debouncedSaveFinalDraft() {
-    const statusEl = document.getElementById("notesSyncStatus");
-    if (statusEl) statusEl.textContent = "جارٍ الحفظ التلقائي...";
-    clearTimeout(draftSaveTimer);
-    draftSaveTimer = setTimeout(() => {
-      autoSaveFinalReportDraft();
-    }, 650);
-  }
-
-  function populateFinalReportForm() {
-    document.getElementById("frAcademicYear").value = finalReportDraft.academicYear || "";
-    document.getElementById("frSemester").value = finalReportDraft.semester || "الفصل الدراسي الثاني";
-    document.getElementById("frDateRange").value = finalReportDraft.dateRange || "";
-    document.getElementById("frCommitteeIntro").value = finalReportDraft.committeeIntro || "";
-    document.getElementById("frAuditNotes").value = finalReportDraft.auditNotes || "";
-    document.getElementById("frErrorCauses").value = finalReportDraft.errorCauses || "";
-    document.getElementById("frRecommendations").value = finalReportDraft.recommendations || "";
-  }
-
-  function openFinalReportModal() {
-    const profile = USER_PROFILES[currentUserKey] || USER_PROFILES.amna;
-    populateFinalReportForm();
-    document.getElementById("frCreatorTag").textContent = "مُعدّ التقرير: " + profile.name;
-    document.getElementById("finalReportModal").classList.remove("hidden");
-  }
-
-  function closeFinalReportModal() {
-    document.getElementById("finalReportModal").classList.add("hidden");
-  }
-
-  async function autoSaveFinalReportDraft() {
-    finalReportDraft = {
-      academicYear: document.getElementById("frAcademicYear").value.trim(),
-      semester: document.getElementById("frSemester").value,
-      dateRange: document.getElementById("frDateRange").value.trim(),
-      committeeIntro: document.getElementById("frCommitteeIntro").value.trim(),
-      auditNotes: document.getElementById("frAuditNotes").value,
-      errorCauses: document.getElementById("frErrorCauses").value,
-      recommendations: document.getElementById("frRecommendations").value,
-      updatedAt: new Date().toISOString()
-    };
-    localStorage.setItem(FINAL_REPORT_STORAGE_KEY, JSON.stringify(finalReportDraft));
-    if (isCloudEnabled && db) {
-      try {
-        await db.collection(SETTINGS_DOC).doc("final_report_draft").set(finalReportDraft);
-      } catch (e) {}
-    }
-    const statusEl = document.getElementById("notesSyncStatus");
-    if (statusEl) statusEl.textContent = "✓ تم الحفظ السحابي التلقائي";
-  }
-
-  async function saveFinalReportDraftNow() {
-    await autoSaveFinalReportDraft();
-    alert("تم حفظ الملاحظات والتوصيات سحابياً بنجاح! ستظهر فوراً لدى باقي عضوات اللجنة.");
-  }
-
-  function textLinesToHtmlList(text) {
-    const lines = String(text || "")
-      .split(/
-?
-/)
-      .map(l => l.replace(/^[-•*\d.]+\s*/, "").trim())
-      .filter(Boolean);
-    if (lines.length === 0) return "<p style='color:#64748b;'>— لا توجد بنود مسجلة —</p>";
-    return `<ul class="fr-list">${lines.map(l => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
-  }
-
-  async function generateAndPrintFinalReport() {
-    await autoSaveFinalReportDraft();
-    const profile = USER_PROFILES[currentUserKey] || USER_PROFILES.amna;
-    const yearStr = finalReportDraft.academicYear || "2025-2026";
-    const semStr = finalReportDraft.semester || "الفصل الدراسي الثاني";
-    const dateRangeStr = finalReportDraft.dateRange ? ` (${escapeHtml(finalReportDraft.dateRange)})` : "";
-    const includeDist = document.getElementById("frIncludeDistribution").checked;
-
-    // Live statistics calculation
-    const totalFiles = records.length;
-    const auditedFiles = records.filter(r => r.audited).length;
-    const approvedFiles = records.filter(r => r.approved).length;
-    const totalMistakeRecords = records.filter(r => isMistakeType(r.auditResult)).length;
-    const fixedMistakeRecords = records.filter(r => isMistakeType(r.auditResult) && r.errorFixed).length;
-    const pendingMistakeRecords = records.filter(r => isPendingMistake(r)).length;
-    const mistakePct = totalFiles > 0 ? ((totalMistakeRecords / totalFiles) * 100).toFixed(1) : "0.0";
-
-    // Auditor stats
-    const auditorMap = new Map();
-    records.forEach(r => {
-      const a = (r.auditor || "").trim();
-      if (!a) return;
-      if (!auditorMap.has(a)) auditorMap.set(a, { total: 0, audited: 0, courses: [] });
-      const entry = auditorMap.get(a);
-      entry.total += 1;
-      if (r.audited) entry.audited += 1;
-      entry.courses.push(`${r.course} (شعبة ${r.section} - أ. ${r.teacher || "-"})`);
-    });
-    const auditorsCount = auditorMap.size;
-    const countsArr = Array.from(auditorMap.values()).map(v => v.total);
-    const maxFiles = countsArr.length ? Math.max(...countsArr) : 0;
-    const minFiles = countsArr.length ? Math.min(...countsArr) : 0;
-    const avgFiles = countsArr.length ? (countsArr.reduce((s, x) => s + x, 0) / countsArr.length).toFixed(1) : "0";
-
-    // Department error breakdown table
-    const deptMap = new Map();
-    records.forEach(r => {
-      const dept = (r.department || "غير محدد").trim();
-      if (!deptMap.has(dept)) deptMap.set(dept, { total: 0, audited: 0, mistakes: 0, fixed: 0 });
-      const d = deptMap.get(dept);
-      d.total += 1;
-      if (r.audited) d.audited += 1;
-      if (isMistakeType(r.auditResult)) {
-        d.mistakes += 1;
-        if (r.errorFixed) d.fixed += 1;
-      }
-    });
-
-    let deptRowsHtml = "";
-    let dIdx = 1;
-    Array.from(deptMap.entries())
-      .sort((a, b) => a[0].localeCompare(b[0], "ar"))
-      .forEach(([deptName, d]) => {
-        const pct = d.total > 0 ? Math.round((d.mistakes / d.total) * 100) : 0;
-        deptRowsHtml += `
-          <tr>
-            <td>${dIdx++}</td>
-            <td><strong>${escapeHtml(deptName)}</strong></td>
-            <td>${d.total}</td>
-            <td>${d.audited}</td>
-            <td>${d.mistakes}</td>
-            <td>${d.fixed}</td>
-            <td>${pct}%</td>
-          </tr>
-        `;
-      });
-
-    // Optional Attachment: Final Auditor Distribution Table
-    let attachmentHtml = "";
-    if (includeDist) {
-      let distRowsHtml = "";
-      let aIdx = 1;
-      Array.from(auditorMap.entries())
-        .sort((a, b) => a[0].localeCompare(b[0], "ar"))
-        .forEach(([audName, info]) => {
-          distRowsHtml += `
-            <tr>
-              <td>${aIdx++}</td>
-              <td><strong>${escapeHtml(audName)}</strong></td>
-              <td>${info.total}</td>
-              <td>${info.audited}</td>
-              <td>${escapeHtml(info.courses.join(" ، "))}</td>
-            </tr>
-          `;
-        });
-      attachmentHtml = `
-        <div class="fr-page-break"></div>
-        <div class="fr-header">
-          <h1>مرفق التقرير الختامي: التوزيعة النهائية للمدققات</h1>
-          <h2>لجنة التدقيق الداخلي — ${escapeHtml(semStr)} للعام الدراسي ${escapeHtml(yearStr)}</h2>
-        </div>
-        <table class="fr-table">
-          <thead>
-            <tr>
-              <th style="width:36px;">ت</th>
-              <th style="width:190px;">اسم المعلمة المدققة</th>
-              <th style="width:75px;">عدد الملفات</th>
-              <th style="width:75px;">المدقق فعلياً</th>
-              <th>المقررات والشعب المسندة للتدقيق</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${distRowsHtml || '<tr><td colspan="5" style="text-align:center;">لا توجد بيانات توزيع مسجلة حالياً.</td></tr>'}
-          </tbody>
-        </table>
-      `;
-    }
-
-    const reportDateFormatted = new Date().toLocaleDateString("ar-BH", { dateStyle: "full" });
-    const sheetEl = document.getElementById("finalReportSheet");
-    sheetEl.innerHTML = `
-      <div class="fr-header">
-        <h1>لجنة التدقيق الداخلي — العام الدراسي ${escapeHtml(yearStr)} (${escapeHtml(semStr)})</h1>
-        <h2>التقرير الختامي لأعمال اللجنة — مدرسة الوفاء الثانوية للبنات</h2>
-      </div>
-
-      <div class="fr-section">
-        <p>${escapeHtml(finalReportDraft.committeeIntro)}${dateRangeStr}</p>
-        <p style="margin-top:6px;">
-          وقد بلغ عدد المعلمات المدققات <strong>${auditorsCount}</strong> معلمة مدققة لعدد <strong>${totalFiles}</strong> ملف مقرر دراسي (تم تدقيق <strong>${auditedFiles}</strong> ملف واعتماد <strong>${approvedFiles}</strong> ملف للتسجيل).
-          تفاوت عدد الملفات للمعلمات بحد أعلى <strong>${maxFiles}</strong> ملفات وحد أدنى <strong>${minFiles}</strong> ملف، بمتوسط <strong>${avgFiles}</strong> ملف لكل معلمة${includeDist ? " (مرفق التوزيعة النهائية للمدققات)" : ""}.
-        </p>
-      </div>
-
-      <div class="fr-section">
-        <h3>أولاً: ملاحظات أثناء عملية التدقيق</h3>
-        ${textLinesToHtmlList(finalReportDraft.auditNotes)}
-      </div>
-
-      <div class="fr-section">
-        <h3>ثانياً: الأخطاء والنواقص المرصودة أثناء عملية التدقيق</h3>
-        <p style="margin-bottom:6px;">
-          فيما يتعلق بالملاحظات والأخطاء المرصودة أثناء التدقيق، فقد تم تسجيل <strong>${totalMistakeRecords}</strong> حالة بنسبة <strong>${mistakePct}%</strong> من إجمالي الملفات الكلي (تم تعديل واستكمال <strong>${fixedMistakeRecords}</strong> حالة، والمتبقي قيد التعديل <strong>${pendingMistakeRecords}</strong> حالة)، بالتفصيل التالي حسب الأقسام العلمية:
-        </p>
-        <table class="fr-table">
-          <thead>
-            <tr>
-              <th style="width:36px;">ت</th>
-              <th>القسم العلمي</th>
-              <th>عدد الملفات</th>
-              <th>الملفات المدققة</th>
-              <th>عدد الأخطاء/النواقص</th>
-              <th>تم تعديله</th>
-              <th>نسبة الأخطاء</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${deptRowsHtml}
-          </tbody>
-        </table>
-        <p style="font-weight:700; margin-top:6px;">فيما لوحظ أن أغلب الأخطاء المرصودة كان سببها:</p>
-        ${textLinesToHtmlList(finalReportDraft.errorCauses)}
-      </div>
-
-      <div class="fr-section">
-        <h3>ثالثاً: التوصيات</h3>
-        ${textLinesToHtmlList(finalReportDraft.recommendations)}
-      </div>
-
-      <div class="fr-footer">
-        <div>أُعدّ التقرير بواسطة: ${escapeHtml(profile.name)}</div>
-        <div>تاريخ الإصدار: ${escapeHtml(reportDateFormatted)}</div>
-      </div>
-
-      ${attachmentHtml}
-    `;
-
-    closeFinalReportModal();
-    document.body.classList.add("printing-final-report");
-    setTimeout(() => {
-      window.print();
-      setTimeout(() => {
-        document.body.classList.remove("printing-final-report");
-      }, 400);
-    }, 180);
-  }
-</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
   const firebaseConfig = {
@@ -3374,9 +2581,7 @@
 
   function textLinesToHtmlList(text) {
     const lines = String(text || "")
-      .split(/
-?
-/)
+      .split(/\r?\n/)
       .map(l => l.replace(/^[-•*\d.]+\s*/, "").trim())
       .filter(Boolean);
     if (lines.length === 0) return "<p style='color:#64748b;'>— لا توجد بنود مسجلة —</p>";
@@ -3391,7 +2596,6 @@
     const dateRangeStr = finalReportDraft.dateRange ? ` (${escapeHtml(finalReportDraft.dateRange)})` : "";
     const includeDist = document.getElementById("frIncludeDistribution").checked;
 
-    // Live statistics calculation
     const totalFiles = records.length;
     const auditedFiles = records.filter(r => r.audited).length;
     const approvedFiles = records.filter(r => r.approved).length;
@@ -3400,7 +2604,6 @@
     const pendingMistakeRecords = records.filter(r => isPendingMistake(r)).length;
     const mistakePct = totalFiles > 0 ? ((totalMistakeRecords / totalFiles) * 100).toFixed(1) : "0.0";
 
-    // Auditor stats
     const auditorMap = new Map();
     records.forEach(r => {
       const a = (r.auditor || "").trim();
@@ -3417,7 +2620,6 @@
     const minFiles = countsArr.length ? Math.min(...countsArr) : 0;
     const avgFiles = countsArr.length ? (countsArr.reduce((s, x) => s + x, 0) / countsArr.length).toFixed(1) : "0";
 
-    // Department error breakdown table
     const deptMap = new Map();
     records.forEach(r => {
       const dept = (r.department || "غير محدد").trim();
@@ -3450,7 +2652,6 @@
         `;
       });
 
-    // Optional Attachment: Final Auditor Distribution Table
     let attachmentHtml = "";
     if (includeDist) {
       let distRowsHtml = "";
@@ -3498,7 +2699,6 @@
         <h1>لجنة التدقيق الداخلي — العام الدراسي ${escapeHtml(yearStr)} (${escapeHtml(semStr)})</h1>
         <h2>التقرير الختامي لأعمال اللجنة — مدرسة الوفاء الثانوية للبنات</h2>
       </div>
-
       <div class="fr-section">
         <p>${escapeHtml(finalReportDraft.committeeIntro)}${dateRangeStr}</p>
         <p style="margin-top:6px;">
@@ -3506,12 +2706,10 @@
           تفاوت عدد الملفات للمعلمات بحد أعلى <strong>${maxFiles}</strong> ملفات وحد أدنى <strong>${minFiles}</strong> ملف، بمتوسط <strong>${avgFiles}</strong> ملف لكل معلمة${includeDist ? " (مرفق التوزيعة النهائية للمدققات)" : ""}.
         </p>
       </div>
-
       <div class="fr-section">
         <h3>أولاً: ملاحظات أثناء عملية التدقيق</h3>
         ${textLinesToHtmlList(finalReportDraft.auditNotes)}
       </div>
-
       <div class="fr-section">
         <h3>ثانياً: الأخطاء والنواقص المرصودة أثناء عملية التدقيق</h3>
         <p style="margin-bottom:6px;">
@@ -3536,17 +2734,14 @@
         <p style="font-weight:700; margin-top:6px;">فيما لوحظ أن أغلب الأخطاء المرصودة كان سببها:</p>
         ${textLinesToHtmlList(finalReportDraft.errorCauses)}
       </div>
-
       <div class="fr-section">
         <h3>ثالثاً: التوصيات</h3>
         ${textLinesToHtmlList(finalReportDraft.recommendations)}
       </div>
-
       <div class="fr-footer">
         <div>أُعدّ التقرير بواسطة: ${escapeHtml(profile.name)}</div>
         <div>تاريخ الإصدار: ${escapeHtml(reportDateFormatted)}</div>
       </div>
-
       ${attachmentHtml}
     `;
 
