@@ -1028,7 +1028,10 @@
       </div>
     </div>
     <div class="form-group">
-      <label for="frCommitteeIntro">الديباجة وأعضاء اللجنة (تُحفظ وتُعدّل حسب الحاجة)</label>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+        <label for="frCommitteeIntro" style="margin:0;">الديباجة وأعضاء اللجنة (تُحفظ وتُعدّل حسب الحاجة)</label>
+        <button type="button" class="btn btn-outline btn-sm" style="padding:3px 9px; font-size:0.76rem;" onclick="resetCommitteeIntro()">استعادة الديباجة الافتراضية</button>
+      </div>
       <textarea id="frCommitteeIntro" rows="3" onchange="autoSaveFinalReportDraft()"></textarea>
     </div>
     <div class="form-group">
@@ -1050,11 +1053,13 @@
       </label>
       <span id="frCreatorTag" style="font-size:0.82rem; color:var(--primary); font-weight:700; margin-right:auto;"></span>
     </div>
+    <div id="frLastUpdatedInfo" style="font-size:0.78rem; color:var(--muted); margin-bottom:10px;"></div>
+    <div id="frLockAlertBox" style="padding:10px 12px; border-radius:8px; margin-bottom:12px; font-size:0.84rem; font-weight:700;"></div>
     <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
       <button type="button" class="btn btn-outline btn-sm" onclick="saveFinalReportDraftNow()">حفظ المسودة الآن</button>
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn btn-outline" onclick="closeFinalReportModal()">إغلاق</button>
-        <button type="button" class="btn btn-primary" onclick="generateAndPrintFinalReport()">إنشاء وطباعة التقرير الختامي (PDF)</button>
+        <button type="button" id="btnPrintFinalReport" class="btn btn-primary" onclick="generateAndPrintFinalReport()">إنشاء وطباعة التقرير الختامي (PDF)</button>
       </div>
     </div>
   </div>
@@ -1347,6 +1352,9 @@
     updateFilters();
     renderDeptProgress();
     renderTable();
+    if (!document.getElementById("finalReportModal").classList.contains("hidden")) {
+      updateFinalReportLockUI();
+    }
   }
 
   function toggleDeptPanel() {
@@ -2532,6 +2540,49 @@
     }, 650);
   }
 
+  function getFinalReportReadiness() {
+    const total = records.length;
+    const unaudited = records.filter(r => !r.audited).length;
+    const pendingMistakes = records.filter(r => isPendingMistake(r)).length;
+    const unapproved = records.filter(r => !r.approved).length;
+    const isReady = total > 0 && unaudited === 0 && pendingMistakes === 0 && unapproved === 0;
+    return { total, unaudited, pendingMistakes, unapproved, isReady };
+  }
+  function updateFinalReportLockUI() {
+    const state = getFinalReportReadiness();
+    const alertBox = document.getElementById("frLockAlertBox");
+    const printBtn = document.getElementById("btnPrintFinalReport");
+    if (!alertBox || !printBtn) return;
+    if (state.total === 0) {
+      alertBox.style.background = "var(--danger-bg)";
+      alertBox.style.border = "1px solid #feb2b2";
+      alertBox.style.color = "var(--danger)";
+      alertBox.textContent = "🔒 زر إصدار التقرير مقفل: لا توجد ملفات مسجلة في النظام بعد.";
+      printBtn.disabled = true;
+      printBtn.style.opacity = "0.45";
+      printBtn.style.cursor = "not-allowed";
+    } else if (!state.isReady) {
+      const reasons = [];
+      if (state.unaudited > 0) reasons.push(`متبقي ${state.unaudited} ملف غير مدقق`);
+      if (state.pendingMistakes > 0) reasons.push(`${state.pendingMistakes} خطأ/نقص بانتظار التعديل`);
+      if (state.unapproved > 0) reasons.push(`${state.unapproved} ملف بانتظار الاعتماد`);
+      alertBox.style.background = "var(--warning-bg)";
+      alertBox.style.border = "1px solid #f6e05e";
+      alertBox.style.color = "#744210";
+      alertBox.textContent = `🔒 زر إصدار التقرير الختامي مقفل حتى اكتمال 100% من الأعمال (${reasons.join(" • ")}). يمكنكِ الاستمرار في تدوين وحفظ الملاحظات الآن.`;
+      printBtn.disabled = true;
+      printBtn.style.opacity = "0.45";
+      printBtn.style.cursor = "not-allowed";
+    } else {
+      alertBox.style.background = "var(--success-bg)";
+      alertBox.style.border = "1px solid #9ae6b4";
+      alertBox.style.color = "var(--success)";
+      alertBox.textContent = `✅ اكتمل تدقيق واعتماد جميع الملفات (${state.total} من ${state.total}) بنسبة 100% — التقرير الختامي جاهز للإصدار والطباعة.`;
+      printBtn.disabled = false;
+      printBtn.style.opacity = "1";
+      printBtn.style.cursor = "pointer";
+    }
+  }
   function populateFinalReportForm() {
     document.getElementById("frAcademicYear").value = finalReportDraft.academicYear || "";
     document.getElementById("frSemester").value = finalReportDraft.semester || "الفصل الدراسي الثاني";
@@ -2540,20 +2591,33 @@
     document.getElementById("frAuditNotes").value = finalReportDraft.auditNotes || "";
     document.getElementById("frErrorCauses").value = finalReportDraft.errorCauses || "";
     document.getElementById("frRecommendations").value = finalReportDraft.recommendations || "";
+    const metaEl = document.getElementById("frLastUpdatedInfo");
+    if (metaEl) {
+      if (finalReportDraft.updatedBy && finalReportDraft.updatedAt) {
+        const dtStr = new Date(finalReportDraft.updatedAt).toLocaleString("ar-BH", { dateStyle: "medium", timeStyle: "short" });
+        metaEl.textContent = `آخر تحديث للمسودة: ${dtStr} — بواسطة: ${finalReportDraft.updatedBy}`;
+      } else {
+        metaEl.textContent = "المسودة جاهزة للتدوين المشترك بين عضوات اللجنة.";
+      }
+    }
+    updateFinalReportLockUI();
   }
-
+  function resetCommitteeIntro() {
+    if (!confirm("هل تريدين استعادة نص الديباجة الافتراضي؟")) return;
+    document.getElementById("frCommitteeIntro").value = DEFAULT_FINAL_REPORT_DRAFT.committeeIntro;
+    autoSaveFinalReportDraft();
+  }
   function openFinalReportModal() {
     const profile = USER_PROFILES[currentUserKey] || USER_PROFILES.amna;
     populateFinalReportForm();
     document.getElementById("frCreatorTag").textContent = "مُعدّ التقرير: " + profile.name;
     document.getElementById("finalReportModal").classList.remove("hidden");
   }
-
   function closeFinalReportModal() {
     document.getElementById("finalReportModal").classList.add("hidden");
   }
-
   async function autoSaveFinalReportDraft() {
+    const profile = USER_PROFILES[currentUserKey] || USER_PROFILES.amna;
     finalReportDraft = {
       academicYear: document.getElementById("frAcademicYear").value.trim(),
       semester: document.getElementById("frSemester").value,
@@ -2562,6 +2626,7 @@
       auditNotes: document.getElementById("frAuditNotes").value,
       errorCauses: document.getElementById("frErrorCauses").value,
       recommendations: document.getElementById("frRecommendations").value,
+      updatedBy: profile.name,
       updatedAt: new Date().toISOString()
     };
     localStorage.setItem(FINAL_REPORT_STORAGE_KEY, JSON.stringify(finalReportDraft));
@@ -2572,8 +2637,12 @@
     }
     const statusEl = document.getElementById("notesSyncStatus");
     if (statusEl) statusEl.textContent = "✓ تم الحفظ السحابي التلقائي";
+    const metaEl = document.getElementById("frLastUpdatedInfo");
+    if (metaEl) {
+      const dtStr = new Date(finalReportDraft.updatedAt).toLocaleString("ar-BH", { dateStyle: "medium", timeStyle: "short" });
+      metaEl.textContent = `آخر تحديث للمسودة: ${dtStr} — بواسطة: ${finalReportDraft.updatedBy}`;
+    }
   }
-
   async function saveFinalReportDraftNow() {
     await autoSaveFinalReportDraft();
     alert("تم حفظ الملاحظات والتوصيات سحابياً بنجاح! ستظهر فوراً لدى باقي عضوات اللجنة.");
@@ -2589,6 +2658,12 @@
   }
 
   async function generateAndPrintFinalReport() {
+    const readiness = getFinalReportReadiness();
+    if (!readiness.isReady) {
+      updateFinalReportLockUI();
+      alert("عذراً، لا يمكن إصدار التقرير الختامي إلا بعد تدقيق جميع الملفات وحل جميع الأخطاء واعتماد 100% من الملفات.");
+      return;
+    }
     await autoSaveFinalReportDraft();
     const profile = USER_PROFILES[currentUserKey] || USER_PROFILES.amna;
     const yearStr = finalReportDraft.academicYear || "2025-2026";
