@@ -330,6 +330,34 @@
       padding: 4px 8px;
       border-radius: 6px;
     }
+    
+    .top-scroll-sync {
+      overflow-x: auto;
+      overflow-y: hidden;
+      height: 14px;
+      margin-bottom: 6px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #edf2f7;
+    }
+    .top-scroll-sync::-webkit-scrollbar,
+    .table-wrap::-webkit-scrollbar {
+      height: 12px;
+    }
+    .top-scroll-sync::-webkit-scrollbar-thumb,
+    .table-wrap::-webkit-scrollbar-thumb {
+      background: #64748b;
+      border-radius: 999px;
+    }
+    .top-scroll-sync::-webkit-scrollbar-track,
+    .table-wrap::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+    .top-scroll-spacer {
+      height: 1px;
+    }
+
     .table-wrap {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
@@ -698,6 +726,7 @@
         <span id="roleBadge" class="role-pill"></span>
       </div>
       <div class="toolbar-group">
+        <button class="btn btn-accent btn-sm amna-only hidden" onclick="openSemesterWizard()">تجهيز الفصل والتوزيع التلقائي</button>
         <button class="btn btn-outline btn-sm amna-only hidden" onclick="openStaffModal()">إدارة / حذف / دمج المعلمات</button>
         <button class="btn btn-outline btn-sm amna-only hidden" onclick="openSettingsModal()">الإعدادات واستيراد Excel</button>
         <button class="btn btn-success btn-sm" onclick="exportMultiSheetExcel()">نسخة احتياطية Excel (3 أوراق)</button>
@@ -842,6 +871,7 @@
     </p>
     <div style="display:flex; gap:8px; justify-content:flex-end;">
       <button class="btn btn-outline" onclick="closePdfModal()">إلغاء</button>
+      <button class="btn btn-accent" onclick="exportCustomWord()">تصدير Word (.doc)</button>
       <button class="btn btn-primary" onclick="executeCustomPdf()">توليد وحفظ كـ PDF</button>
     </div>
   </div>
@@ -901,6 +931,158 @@
     </div>
   </div>
 </div>
+<!-- Semester Setup & Auto-Distribution Wizard Modal (Amna Only) -->
+<div id="semesterWizardModal" class="modal-backdrop hidden no-print">
+  <div class="modal-card" style="max-width: 960px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <h3 style="margin:0;">معالج تجهيز الفصل الجديد والتوزيع التلقائي للمدققات</h3>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="role-pill" id="wizStepPill1" style="background:var(--primary); color:#fff;">1. ملف المعلمات والأنصبة</span>
+        <span class="role-pill" id="wizStepPill2">2. ملف المقررات والشعب</span>
+        <span class="role-pill" id="wizStepPill3">3. المعاينة والتعديل والاعتماد</span>
+      </div>
+    </div>
+    <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
+      ارفعي ملف إكسل المعلمات والأنصبة، ثم ملف إكسل المقررات والشعب؛ يولّد النظام مسودة توزيع عادلة تراعي منع تعارض القسم/المعلمة، والاستثناءات، وتخفيف النصاب، مع إمكانية التعديل اليدوي قبل الاعتماد.
+    </p>
+
+    <!-- Step 1: Teachers & Periods -->
+    <div id="wizStep1">
+      <div style="background:#ebf8ff; border:1px solid #90cdf4; border-radius:9px; padding:12px; margin-bottom:12px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
+        <div>
+          <strong style="color:var(--primary);">الخطوة 1: استيراد ملف المعلمات والأنصبة (Excel / CSV)</strong>
+          <div style="font-size:0.79rem; color:var(--muted);">الأعمدة المتوقعة: اسم المعلمة، القسم، النصاب (أو عدد الحصص)، مدققة (اختياري)، مستثناة من مقررات (اختياري).</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <label class="btn btn-accent btn-sm" style="cursor:pointer;">
+            رفع ملف المعلمات والأنصبة
+            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleWizardTeachersUpload(event)" />
+          </label>
+          <button type="button" class="btn btn-outline btn-sm" onclick="downloadWizardTemplate('teachers')">تحميل قالب المعلمات</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <input type="text" id="wizTeacherSearch" placeholder="بحث باسم المعلمة أو القسم..." style="max-width:260px; padding:6px 10px; font-size:0.84rem;" oninput="renderWizardTeachersTable()" />
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <span style="font-size:0.8rem; color:var(--primary); font-weight:700;" id="wizTeachersSummary">0 معلمة (0 مدققة نشطة)</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addWizardTeacherRow()">+ إضافة معلمة</button>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="max-height:340px; overflow-y:auto;">
+        <table style="min-width:820px;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>اسم المعلمة</th>
+              <th>القسم</th>
+              <th>النصاب</th>
+              <th>تدقق؟</th>
+              <th>مستوى التخفيف</th>
+              <th>استثناء من مقررات (مفصولة بفاصلة)</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="wizTeachersBody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-top:14px;">
+        <button type="button" class="btn btn-outline" onclick="closeSemesterWizard()">إغلاق</button>
+        <button type="button" class="btn btn-primary" onclick="goWizardStep(2)">التالي: ملف المقررات والشعب ←</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Courses & Sections -->
+    <div id="wizStep2" class="hidden">
+      <div style="background:#f0fff4; border:1px solid #9ae6b4; border-radius:9px; padding:12px; margin-bottom:12px; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
+        <div>
+          <strong style="color:var(--success);">الخطوة 2: استيراد ملف المقررات والشعب بمعلماتهم (Excel / CSV)</strong>
+          <div style="font-size:0.79rem; color:var(--muted);">الأعمدة المتوقعة: المستوى، رمز المقرر، الشعبة، القسم/اسم المقرر، معلمة المقرر.</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <label class="btn btn-success btn-sm" style="cursor:pointer;">
+            رفع ملف المقررات والشعب
+            <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleWizardCoursesUpload(event)" />
+          </label>
+          <button type="button" class="btn btn-outline btn-sm" onclick="downloadWizardTemplate('courses')">تحميل قالب المقررات</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--bg); padding:10px 12px; border-radius:8px; border:1px solid var(--border); margin-bottom:10px;">
+        <label style="margin:0; font-size:0.84rem;">طريقة التوزيع بناءً على النصاب:</label>
+        <select id="wizDistMode" style="max-width:280px; padding:6px 9px; font-size:0.84rem;">
+          <option value="inverse_load">تخفيف تلقائي حسب النصاب (النصاب الأقل يأخذ ملفات أكثر)</option>
+          <option value="balanced">توزيع متوازن قدر الإمكان بين المدققات النشطات</option>
+          <option value="proportional">تناسب مباشر مع النصاب</option>
+        </select>
+        <span id="wizCoursesSummary" style="margin-right:auto; font-size:0.84rem; font-weight:800; color:var(--primary);">0 شعبة جاهزة</span>
+      </div>
+
+      <div class="table-wrap" style="max-height:310px; overflow-y:auto;">
+        <table style="min-width:740px;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>المستوى</th>
+              <th>رمز المقرر</th>
+              <th>الشعبة</th>
+              <th>القسم</th>
+              <th>معلمة المقرر</th>
+            </tr>
+          </thead>
+          <tbody id="wizCoursesBody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; margin-top:14px;">
+        <button type="button" class="btn btn-outline" onclick="goWizardStep(1)">→ السابق: المعلمات</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-accent" onclick="runAutoDistributionDraft()">توليد النسخة المبدئية للتوزيع والمعاينة ←</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Preview, Manual Edit & Commit -->
+    <div id="wizStep3" class="hidden">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; background:var(--primary-light); padding:10px 12px; border-radius:8px; margin-bottom:10px;">
+        <div>
+          <strong style="color:var(--primary);">الخطوة 3: معاينة المسودة المبدئية وتعديلها يدوياً</strong>
+          <div id="wizDraftStats" style="font-size:0.8rem; color:var(--text);"></div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="runAutoDistributionDraft()">إعادة توليد المسودة</button>
+      </div>
+
+      <div class="table-wrap" style="max-height:350px; overflow-y:auto;">
+        <table style="min-width:860px;">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>المستوى</th>
+              <th>رمز المقرر</th>
+              <th>الشعبة</th>
+              <th>القسم</th>
+              <th>معلمة المقرر</th>
+              <th>المدققة المقترحة (قابل للتعديل)</th>
+              <th>حالة القيد</th>
+            </tr>
+          </thead>
+          <tbody id="wizDraftBody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-outline" onclick="goWizardStep(2)">→ السابق: المقررات</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="exportDraftExcel()">تصدير المسودة Excel</button>
+          <button type="button" class="btn btn-success" onclick="commitSemesterDraftToSystem()">اعتماد التوزيع وبدء الفصل الجديد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Final Committee Report & Live Notes Modal (Amna, Amal, Rasha) -->
 <div id="finalReportModal" class="modal-backdrop hidden no-print">
   <div class="modal-card" style="max-width: 780px;">
@@ -960,6 +1142,7 @@
       <button type="button" class="btn btn-outline btn-sm" onclick="saveFinalReportDraftNow()">حفظ المسودة الآن</button>
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn btn-outline" onclick="closeFinalReportModal()">إغلاق</button>
+        <button type="button" class="btn btn-accent" onclick="exportFinalReportWord()">تصدير Word (.doc)</button>
         <button type="button" id="btnPrintFinalReport" class="btn btn-primary" onclick="generateAndPrintFinalReport()">إنشاء وطباعة التقرير الختامي (PDF)</button>
       </div>
     </div>
@@ -1568,6 +1751,18 @@
     const el = document.getElementById("mergePanel_" + idx);
     if (el) el.classList.toggle("hidden");
   }
+  
+  function normalizeArabicName(str) {
+    return (str || "")
+      .replace(/[\u064B-\u065F\u0670]/g, "")
+      .replace(/[أإآا]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
   async function executeStaffMergeByIdx(idx) {
     const item = currentFilteredStaff[idx];
     if (!item) return;
@@ -1579,28 +1774,45 @@
       return;
     }
     if (!confirm(`سيتم استبدال الاسم:\n"${oldName}"\nبالاسم المعتمد:\n"${targetName}"\nفي جميع سجلات المقررات والمدققات وحذف الاسم المكرر. هل أنتِ متأكدة؟`)) return;
+    const oldNorm = normalizeArabicName(oldName);
+    const targetNorm = normalizeArabicName(targetName);
+    let updatedCount = 0;
     const updatedRecords = records.map(r => {
       let changed = false;
       const copy = { ...r };
-      if ((copy.teacher || "").trim() === oldName) {
+      if (normalizeArabicName(copy.teacher) === oldNorm) {
         copy.teacher = targetName;
         changed = true;
       }
-      if ((copy.auditor || "").trim() === oldName) {
+      if (normalizeArabicName(copy.auditor) === oldNorm) {
         copy.auditor = targetName;
         changed = true;
       }
-      if (changed) copy.updatedAt = new Date().toISOString();
+      if (changed) {
+        copy.updatedAt = new Date().toISOString();
+        updatedCount++;
+      }
       return copy;
     });
-    customStaff = customStaff.filter(s => (s.name || "").trim() !== oldName);
+    customStaff = customStaff.filter(s => {
+      const n = normalizeArabicName(s.name);
+      return n !== oldNorm && n !== targetNorm;
+    });
+    const targetStaffItem = (typeof getAllUniqueStaff === "function")
+      ? getAllUniqueStaff().find(s => normalizeArabicName(s.name) === targetNorm)
+      : null;
+    customStaff.push({
+      name: targetName,
+      department: (targetStaffItem && targetStaffItem.department) || (item.department || ""),
+      role: (targetStaffItem && targetStaffItem.role) || (item.role || "both")
+    });
     localStorage.setItem(STAFF_STORAGE_KEY, JSON.stringify(customStaff));
     if (isCloudEnabled && db) {
       await db.collection(SETTINGS_DOC).doc("custom_staff").set({ list: customStaff });
     }
     await saveAllRecords(updatedRecords);
     renderAllStaffList();
-    alert("تم دمج الاسم بنجاح في جميع السجلات وحذف التكرار.");
+    alert(`تم دمج الاسم بنجاح في ${updatedCount} سجل وحذف التكرار.`);
   }
   async function deleteStaffByIdx(idx) {
     const item = currentFilteredStaff[idx];
@@ -1668,6 +1880,8 @@
         batch.set(ref, { ...item, index: idx });
       });
       await batch.commit();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(newRecords));
+      refreshUI();
     } else {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(newRecords));
       refreshUI();
@@ -2581,6 +2795,653 @@
       }, 400);
     }, 180);
   }
+
+  /* Semester Setup & Auto-Distribution Wizard */
+  const WIZ_TEACHERS_KEY = "alwafa_audit_wiz_teachers_v8";
+  const WIZ_COURSES_KEY = "alwafa_audit_wiz_courses_v8";
+  let wizTeachers = [];
+  let wizCourses = [];
+  let wizDraft = [];
+  try {
+    const tSaved = localStorage.getItem(WIZ_TEACHERS_KEY);
+    if (tSaved) wizTeachers = JSON.parse(tSaved);
+    const cSaved = localStorage.getItem(WIZ_COURSES_KEY);
+    if (cSaved) wizCourses = JSON.parse(cSaved);
+  } catch (e) {}
+
+  function openSemesterWizard() {
+    if (!wizTeachers.length && records.length) {
+      const tMap = new Map();
+      records.forEach(r => {
+        const name = (r.teacher || "").trim();
+        if (name && !tMap.has(name)) {
+          tMap.set(name, {
+            name,
+            department: (r.department || "").trim(),
+            periods: 18,
+            canAudit: true,
+            relief: "none",
+            exemptCourses: []
+          });
+        }
+      });
+      wizTeachers = Array.from(tMap.values()).sort((a, b) => a.name.localeCompare(b.name, "ar"));
+    }
+    if (!wizCourses.length && records.length) {
+      wizCourses = records.map(r => ({
+        grade: (r.grade || "").trim(),
+        course: (r.course || "").trim(),
+        section: (r.section || "").trim(),
+        department: (r.department || "").trim(),
+        teacher: (r.teacher || "").trim()
+      }));
+    }
+    goWizardStep(1);
+    document.getElementById("semesterWizardModal").classList.remove("hidden");
+  }
+
+  function closeSemesterWizard() {
+    document.getElementById("semesterWizardModal").classList.add("hidden");
+  }
+
+  function goWizardStep(step) {
+    [1, 2, 3].forEach(n => {
+      document.getElementById("wizStep" + n).classList.toggle("hidden", n !== step);
+      const pill = document.getElementById("wizStepPill" + n);
+      if (pill) {
+        pill.style.background = n === step ? "var(--primary)" : "var(--primary-light)";
+        pill.style.color = n === step ? "#fff" : "var(--primary)";
+      }
+    });
+    if (step === 1) renderWizardTeachersTable();
+    if (step === 2) renderWizardCoursesTable();
+    if (step === 3) renderWizardDraftTable();
+  }
+
+  function saveWizardStorage() {
+    localStorage.setItem(WIZ_TEACHERS_KEY, JSON.stringify(wizTeachers));
+    localStorage.setItem(WIZ_COURSES_KEY, JSON.stringify(wizCourses));
+  }
+
+  function downloadWizardTemplate(kind) {
+    const wb = XLSX.utils.book_new();
+    if (kind === "teachers") {
+      const ws = XLSX.aoa_to_sheet([
+        ["اسم المعلمة", "القسم", "النصاب", "تدقق", "مستوى التخفيف", "استثناء من مقررات"],
+        ["مثال: فاطمة علي أحمد", "المواد التجارية", 18, "نعم", "عادي", ""],
+        ["مثال: سارة محمد حسن", "الرياضيات", 12, "نعم", "مخفف", "ريض364, ريض261"]
+      ]);
+      XLSX.utils.book_append_sheet(wb, ws, "المعلمات والأنصبة");
+      XLSX.writeFile(wb, "Template_Teachers_Periods.xlsx");
+    } else {
+      const ws = XLSX.aoa_to_sheet([
+        ["المستوى", "رمز المقرر", "الشعبة", "القسم", "معلمة المقرر"],
+        ["الثاني عشر", "BUS813", "1", "المواد التجارية", "مثال: فاطمة علي أحمد"]
+      ]);
+      XLSX.utils.book_append_sheet(wb, ws, "المقررات والشعب");
+      XLSX.writeFile(wb, "Template_Courses_Sections.xlsx");
+    }
+  }
+
+  function handleWizardTeachersUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+      const rows = parseSheetSmartly(wb.Sheets[wb.SheetNames[0]]);
+      const parsed = rows.map(row => {
+        const name = String(getCol(row, ["اسم المعلمة", "المعلمة", "الاسم", "المدرس"], ["معلم", "اسم"])).trim();
+        if (!name) return null;
+        const dept = String(getCol(row, ["القسم", "التخصص", "القسم العلمي"], ["قسم", "تخصص"])).trim();
+        const periodsRaw = Number(getCol(row, ["النصاب", "عدد الحصص", "الحصص"], ["نصاب", "حصص"]));
+        const periods = Number.isFinite(periodsRaw) && periodsRaw > 0 ? periodsRaw : 18;
+        const auditRaw = getCol(row, ["تدقق", "مدققة", "مشاركة في التدقيق"], ["تدقق", "مدقق"]);
+        const canAudit = auditRaw === "" ? true : parseBool(auditRaw);
+        const reliefRaw = String(getCol(row, ["مستوى التخفيف", "التخفيف", "تخفيف"], ["تخفيف"])).trim();
+        let relief = "none";
+        if (reliefRaw.includes("كبير") || reliefRaw.includes("عالي") || reliefRaw === "heavy") relief = "heavy";
+        else if (reliefRaw.includes("خفيف") || reliefRaw.includes("مخفف") || reliefRaw === "light") relief = "light";
+        const exemptRaw = String(getCol(row, ["استثناء من مقررات", "الاستثناءات", "استثناء"], ["استثناء"])).trim();
+        const exemptCourses = exemptRaw ? exemptRaw.split(/[,،;]+/).map(s => s.trim()).filter(Boolean) : [];
+        return { name, department: dept, periods, canAudit, relief, exemptCourses };
+      }).filter(Boolean);
+      if (!parsed.length) {
+        alert("لم يتم العثور على أسماء معلمات صالحة في الملف.");
+        return;
+      }
+      wizTeachers = parsed;
+      saveWizardStorage();
+      renderWizardTeachersTable();
+      alert(`تم تحميل ${wizTeachers.length} معلمة بنجاح.`);
+      event.target.value = "";
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function addWizardTeacherRow() {
+    wizTeachers.unshift({ name: "", department: "", periods: 18, canAudit: true, relief: "none", exemptCourses: [] });
+    saveWizardStorage();
+    renderWizardTeachersTable();
+  }
+
+  function deleteWizardTeacher(idx) {
+    wizTeachers.splice(idx, 1);
+    saveWizardStorage();
+    renderWizardTeachersTable();
+  }
+
+  function renderWizardTeachersTable() {
+    const q = (document.getElementById("wizTeacherSearch").value || "").trim().toLowerCase();
+    const tbody = document.getElementById("wizTeachersBody");
+    const activeCount = wizTeachers.filter(t => t.canAudit && (t.name || "").trim()).length;
+    document.getElementById("wizTeachersSummary").textContent = `${wizTeachers.length} معلمة (${activeCount} مدققة نشطة)`;
+    const rows = wizTeachers
+      .map((t, idx) => ({ t, idx }))
+      .filter(({ t }) => !q || (t.name || "").toLowerCase().includes(q) || (t.department || "").toLowerCase().includes(q));
+    tbody.innerHTML = rows.map(({ t, idx }) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><input type="text" value="${escapeHtml(t.name || '')}" onchange="wizTeachers[${idx}].name=this.value.trim(); saveWizardStorage(); renderWizardTeachersTable();" /></td>
+        <td><input type="text" value="${escapeHtml(t.department || '')}" onchange="wizTeachers[${idx}].department=this.value.trim(); saveWizardStorage();" /></td>
+        <td><input type="number" min="0" max="40" style="width:72px;" value="${Number(t.periods ?? 18)}" onchange="wizTeachers[${idx}].periods=Number(this.value)||0; saveWizardStorage();" /></td>
+        <td style="text-align:center;"><input type="checkbox" ${t.canAudit ? "checked" : ""} onchange="wizTeachers[${idx}].canAudit=this.checked; saveWizardStorage(); renderWizardTeachersTable();" /></td>
+        <td>
+          <select style="padding:4px 6px; font-size:0.8rem;" onchange="wizTeachers[${idx}].relief=this.value; saveWizardStorage();">
+            <option value="none" ${t.relief === "none" ? "selected" : ""}>حسب النصاب</option>
+            <option value="light" ${t.relief === "light" ? "selected" : ""}>تخفيف خفيف (-30%)</option>
+            <option value="heavy" ${t.relief === "heavy" ? "selected" : ""}>تخفيف كبير (-60%)</option>
+          </select>
+        </td>
+        <td><input type="text" placeholder="BUS813, MATH201" value="${escapeHtml((t.exemptCourses || []).join(', '))}" onchange="wizTeachers[${idx}].exemptCourses=this.value.split(/[,،;]+/).map(s=>s.trim()).filter(Boolean); saveWizardStorage();" /></td>
+        <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteWizardTeacher(${idx})">✕</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function handleWizardCoursesUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+      const rows = parseSheetSmartly(wb.Sheets[wb.SheetNames[0]]);
+      const mapped = rows.filter(row => {
+        const courseVal = String(getCol(row, ["رمز المقرر", "المقرر", "Course"], ["رمز"])).trim();
+        const sectionVal = String(getCol(row, ["الشعبة", "الصف/الشعبة", "رقم الشعبة"], ["شعب"])).trim();
+        const teacherVal = String(getCol(row, ["مدرس المقرر", "معلمة المقرر", "مدرسة المقرر", "المعلمة"], ["مدرس", "معلم"])).trim();
+        return isValidCourseRecord(courseVal, sectionVal, teacherVal);
+      }).map(row => ({
+        grade: String(getCol(row, ["المستوى", "الصف"])).trim(),
+        course: String(getCol(row, ["رمز المقرر", "المقرر"], ["رمز"])).trim(),
+        section: String(getCol(row, ["الشعبة", "الصف/الشعبة", "رقم الشعبة"], ["شعب"])).trim(),
+        department: String(getCol(row, ["اسم المقرر", "القسم", "قسم الملف", "التخصص"], ["اسم المقرر", "قسم", "تخصص"])).trim(),
+        teacher: String(getCol(row, ["مدرس المقرر", "معلمة المقرر", "مدرسة المقرر", "المعلمة"], ["مدرس", "معلم"])).trim()
+      }));
+      if (!mapped.length) {
+        alert("لم يتم العثور على مقررات وشعب صالحة في الملف.");
+        return;
+      }
+      wizCourses = mapped;
+      saveWizardStorage();
+      renderWizardCoursesTable();
+      alert(`تم تحميل ${wizCourses.length} شعبة بنجاح.`);
+      event.target.value = "";
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function renderWizardCoursesTable() {
+    document.getElementById("wizCoursesSummary").textContent = `${wizCourses.length} شعبة جاهزة للتوزيع`;
+    const tbody = document.getElementById("wizCoursesBody");
+    tbody.innerHTML = wizCourses.map((c, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>${escapeHtml(c.grade || "-")}</td>
+        <td><strong>${escapeHtml(c.course || "-")}</strong></td>
+        <td>${escapeHtml(c.section || "-")}</td>
+        <td>${escapeHtml(c.department || "-")}</td>
+        <td>${escapeHtml(c.teacher || "-")}</td>
+      </tr>
+    `).join("");
+  }
+
+  function computeAuditorCapacity(t, mode) {
+    const periods = Math.max(1, Number(t.periods) || 18);
+    let base = mode === "balanced" ? 1 : (mode === "proportional" ? periods : Math.max(4, 30 - periods));
+    if (t.relief === "light") base *= 0.7;
+    if (t.relief === "heavy") base *= 0.4;
+    return Math.max(0.25, base);
+  }
+
+  function isAuditorBlockedForCourse(auditorObj, courseItem) {
+    const audName = (auditorObj.name || "").trim();
+    const teacherName = (courseItem.teacher || "").trim();
+    if (!audName) return true;
+    if (teacherName && audName === teacherName) return true;
+    if (checkDeptConflict(courseItem.department, audName)) return true;
+    const courseCode = (courseItem.course || "").trim().toLowerCase();
+    const exempts = (auditorObj.exemptCourses || []).map(x => x.trim().toLowerCase()).filter(Boolean);
+    if (courseCode && exempts.some(ex => courseCode.includes(ex) || ex.includes(courseCode))) return true;
+    return false;
+  }
+
+  function runAutoDistributionDraft() {
+    const activeAuditors = wizTeachers.filter(t => t.canAudit && (t.name || "").trim());
+    if (!wizCourses.length) {
+      alert("يرجى رفع أو توفير ملف المقررات والشعب أولاً.");
+      return;
+    }
+    if (!activeAuditors.length) {
+      alert("يرجى تحديد معلمة واحدة على الأقل مشاركة في التدقيق.");
+      return;
+    }
+    const mode = document.getElementById("wizDistMode").value;
+    const loadMap = new Map(activeAuditors.map(a => [a.name.trim(), 0]));
+    const capMap = new Map(activeAuditors.map(a => [a.name.trim(), computeAuditorCapacity(a, mode)]));
+
+    wizDraft = wizCourses.map(c => {
+      const candidates = activeAuditors.filter(a => !isAuditorBlockedForCourse(a, c));
+      let chosen = "";
+      let constraintNote = "متوافق مع القيود";
+      if (candidates.length > 0) {
+        candidates.sort((a, b) => {
+          const ratioA = (loadMap.get(a.name.trim()) || 0) / (capMap.get(a.name.trim()) || 1);
+          const ratioB = (loadMap.get(b.name.trim()) || 0) / (capMap.get(b.name.trim()) || 1);
+          if (ratioA !== ratioB) return ratioA - ratioB;
+          return (loadMap.get(a.name.trim()) || 0) - (loadMap.get(b.name.trim()) || 0);
+        });
+        chosen = candidates[0].name.trim();
+        loadMap.set(chosen, (loadMap.get(chosen) || 0) + 1);
+      } else {
+        constraintNote = "تنبيه: لا توجد مدققة مطابقة للقيود (مراجعة يدوية)";
+      }
+      return { ...c, auditor: chosen, constraintNote };
+    });
+
+    goWizardStep(3);
+  }
+
+  function renderWizardDraftTable() {
+    const activeNames = wizTeachers
+      .filter(t => t.canAudit && (t.name || "").trim())
+      .map(t => t.name.trim())
+      .sort((a, b) => a.localeCompare(b, "ar"));
+
+    const counts = new Map();
+    wizDraft.forEach(d => {
+      if (d.auditor) counts.set(d.auditor, (counts.get(d.auditor) || 0) + 1);
+    });
+    const assignedCount = wizDraft.filter(d => d.auditor).length;
+    const conflictsCount = wizDraft.filter(d => !d.auditor || checkDeptConflict(d.department, d.auditor) || (d.teacher && d.auditor === d.teacher)).length;
+    document.getElementById("wizDraftStats").textContent =
+      `إجمالي الشعب: ${wizDraft.length} | المسندة: ${assignedCount} | تنبيهات/غير مسند: ${conflictsCount}`;
+
+    const tbody = document.getElementById("wizDraftBody");
+    tbody.innerHTML = wizDraft.map((d, idx) => {
+      const hasConflict = !d.auditor || checkDeptConflict(d.department, d.auditor) || (d.teacher && d.auditor === d.teacher);
+      const opts = `<option value="">-- غير مسند --</option>` + activeNames.map(n =>
+        `<option value="${escapeHtml(n)}" ${d.auditor === n ? "selected" : ""}>${escapeHtml(n)} (${counts.get(n) || 0})</option>`
+      ).join("");
+      return `
+        <tr class="${hasConflict ? 'extra-row' : ''}">
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(d.grade || "-")}</td>
+          <td><strong>${escapeHtml(d.course || "-")}</strong></td>
+          <td>${escapeHtml(d.section || "-")}</td>
+          <td>${escapeHtml(d.department || "-")}</td>
+          <td>${escapeHtml(d.teacher || "-")}</td>
+          <td><select class="table-select" onchange="wizDraft[${idx}].auditor=this.value; renderWizardDraftTable();">${opts}</select></td>
+          <td>${hasConflict ? '<span class="conflict-tag">يحتاج مراجعة</span>' : '<span class="badge badge-audited-clean">مناسب</span>'}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function exportDraftExcel() {
+    const wb = XLSX.utils.book_new();
+    const rows = wizDraft.map((d, i) => ({
+      "م": i + 1,
+      "المستوى": d.grade,
+      "رمز المقرر": d.course,
+      "الشعبة": d.section,
+      "القسم": d.department,
+      "معلمة المقرر": d.teacher,
+      "المدققة المقترحة": d.auditor
+    }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "التوزيع المبدئي");
+    XLSX.writeFile(wb, `AlWafa_Draft_Distribution_${getTodayISO()}.xlsx`);
+  }
+
+  async function commitSemesterDraftToSystem() {
+    if (!wizDraft.length) {
+      alert("لا توجد مسودة توزيع لاعتمادها.");
+      return;
+    }
+    if (!confirm(`سيتم استبدال الكشف الحالي بالكشف الجديد (${wizDraft.length} شعبة) وتصفير حالات التدقيق للفصل الجديد. هل أنتِ متأكدة؟`)) return;
+    customStaff = wizTeachers
+      .filter(t => (t.name || "").trim())
+      .map(t => ({ name: t.name.trim(), department: (t.department || "").trim() }));
+    localStorage.setItem(STAFF_STORAGE_KEY, JSON.stringify(customStaff));
+    if (isCloudEnabled && db) {
+      try {
+        await db.collection(SETTINGS_DOC).doc("custom_staff").set({ list: customStaff });
+      } catch (e) {}
+    }
+    const newRecords = wizDraft.map((d, idx) => ({
+      index: idx,
+      grade: d.grade || "",
+      course: d.course || "",
+      section: d.section || "",
+      department: d.department || "",
+      teacher: d.teacher || "",
+      auditor: d.auditor || "",
+      ready: false,
+      readyDate: "",
+      audited: false,
+      auditedDate: "",
+      auditResult: "",
+      errorNote: "",
+      errorFixed: false,
+      approved: false,
+      approvedDate: "",
+      updatedAt: new Date().toISOString()
+    }));
+    await saveAllRecords(newRecords);
+    closeSemesterWizard();
+    alert("تم اعتماد التوزيع وتهيئة النظام للفصل الجديد بنجاح!");
+  }
+
+
+  function downloadWordDoc(title, bodyHtml, filename) {
+    const docHtml = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(title)}</title>
+  <style>
+    @page { size: A4 portrait; margin: 1.4cm; }
+    body { font-family: 'Tajawal', 'Arial', sans-serif; direction: rtl; text-align: right; color: #111827; font-size: 11pt; line-height: 1.7; }
+    h1 { color: #1e3a5f; font-size: 16pt; margin-bottom: 4px; text-align: center; }
+    h2 { color: #2c5282; font-size: 13pt; margin-bottom: 10px; text-align: center; }
+    h3 { color: #1e3a5f; background: #e8eff7; padding: 6px 10px; border-right: 4px solid #1e3a5f; font-size: 12pt; margin-top: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; margin-bottom: 12px; font-size: 9.5pt; }
+    th, td { border: 1px solid #64748b; padding: 6px 8px; text-align: right; vertical-align: top; }
+    th { background: #e8eff7; color: #1e3a5f; font-weight: bold; }
+    ul { padding-right: 22px; }
+    li { margin-bottom: 4px; }
+    .meta { text-align: center; color: #475569; font-size: 10pt; margin-bottom: 10px; border-bottom: 2px solid #1e3a5f; padding-bottom: 8px; }
+    .fr-page-break { page-break-before: always; }
+    .fr-footer { margin-top: 20px; border-top: 1px solid #cbd5e1; padding-top: 8px; font-weight: bold; color: #1e3a5f; }
+  </style>
+</head>
+<body>
+  ${bodyHtml}
+
+  <script>
+    (function initSyncedHorizontalScrollbars() {
+      function setupWraps() {
+        document.querySelectorAll('.table-wrap').forEach(wrap => {
+          if (wrap.dataset.syncInit === '1') return;
+          const table = wrap.querySelector('table');
+          if (!table) return;
+          wrap.dataset.syncInit = '1';
+
+          const topBar = document.createElement('div');
+          topBar.className = 'top-scroll-sync no-print';
+          const spacer = document.createElement('div');
+          spacer.className = 'top-scroll-spacer';
+          topBar.appendChild(spacer);
+
+          wrap.parentNode.insertBefore(topBar, wrap);
+
+          let syncing = false;
+          const updateWidths = () => {
+            const scrollW = Math.max(table.scrollWidth, wrap.scrollWidth);
+            spacer.style.width = scrollW + 'px';
+            topBar.style.display = scrollW > wrap.clientWidth + 2 ? 'block' : 'none';
+          };
+
+          topBar.addEventListener('scroll', () => {
+            if (syncing) return;
+            syncing = true;
+            wrap.scrollLeft = topBar.scrollLeft;
+            syncing = false;
+          });
+
+          wrap.addEventListener('scroll', () => {
+            if (syncing) return;
+            syncing = true;
+            topBar.scrollLeft = wrap.scrollLeft;
+            syncing = false;
+          });
+
+          updateWidths();
+          if (window.ResizeObserver) {
+            const ro = new ResizeObserver(updateWidths);
+            ro.observe(wrap);
+            ro.observe(table);
+          }
+          window.addEventListener('resize', updateWidths);
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupWraps);
+      } else {
+        setupWraps();
+      }
+      setInterval(setupWraps, 1500);
+    })();
+  </script>
+
+</body>
+</html>`;
+    const blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function getReportListByMode(mode) {
+    const todayISO = getTodayISO();
+    const indexed = records.map((item, idx) => ({ item, idx }));
+    if (mode === "daily") {
+      return indexed.filter(({ item }) => item.readyDate === todayISO || item.auditedDate === todayISO || item.approvedDate === todayISO);
+    }
+    if (mode === "assigned") {
+      return indexed.filter(({ item }) => Boolean(item.auditor)).sort((a, b) => (a.item.auditor || "").localeCompare(b.item.auditor || "", "ar"));
+    }
+    if (mode === "ready_audit") {
+      return indexed.filter(({ item }) => item.ready && !item.audited);
+    }
+    if (mode === "mistakes_pending") {
+      return indexed.filter(({ item }) => isPendingMistake(item));
+    }
+    if (mode === "ready_approval") {
+      return indexed.filter(({ item }) => canBeApproved(item) && !item.approved);
+    }
+    if (mode === "current") {
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+      const deptF = document.getElementById("deptFilter").value;
+      const statusF = document.getElementById("statusFilter").value;
+      const auditorF = document.getElementById("auditorFilter").value;
+      return indexed.filter(({ item }) => {
+        const st = getStatus(item);
+        if (deptF !== "all" && item.department !== deptF) return false;
+        if (statusF !== "all" && st.key !== statusF) return false;
+        if (auditorF !== "all" && item.auditor !== auditorF) return false;
+        if (search) {
+          const hay = `${item.grade} ${item.course} ${item.section} ${item.department} ${item.teacher} ${item.auditor} ${item.auditResult} ${item.errorNote}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+    return indexed;
+  }
+
+  function exportCustomWord() {
+    const mode = document.getElementById("pdfReportType").value;
+    const selectedCols = Array.from(document.querySelectorAll("#pdfColsSelector input:checked")).map(cb => cb.value);
+    if (!selectedCols.length) {
+      alert("يرجى اختيار حقل واحد على الأقل للتصدير.");
+      return;
+    }
+    const colLabels = {
+      index: "#",
+      grade: "المستوى",
+      course: "رمز المقرر",
+      section: "الشعبة",
+      department: "قسم الملف",
+      teacher: "معلمة المقرر",
+      auditor: "المدققة",
+      readyCol: "تاريخ التسليم",
+      auditedCol: "تاريخ التدقيق",
+      fileStatus: "نتيجة التدقيق",
+      generalStatus: "الحالة العامة",
+      approvedCol: "حالة الاعتماد"
+    };
+    const titles = {
+      all: "التقرير الحي الشامل لحالة التدقيق الداخلي",
+      daily: "التقرير اليومي لحركة التدقيق الداخلي",
+      current: "تقرير مخصص حسب الفلترة الحالية",
+      assigned: "تقرير الملفات الموزعة على المدققات",
+      ready_audit: "تقرير الملفات الجاهزة للتدقيق (لم تُدقق بعد)",
+      mistakes_pending: "تقرير الملفات التي بها أخطاء بانتظار التعديل",
+      ready_approval: "تقرير الملفات المدققة السليمة/المعدلة الجاهزة للاعتماد"
+    };
+    const list = getReportListByMode(mode);
+    const nowStr = new Date().toLocaleDateString("ar-BH", { dateStyle: "full" });
+    const thHtml = selectedCols.map(c => `<th>${escapeHtml(colLabels[c] || c)}</th>`).join("");
+    const rowsHtml = list.map(({ item }, i) => {
+      const st = getStatus(item);
+      const resultText = item.audited
+        ? `${item.auditResult || "بدون اخطاء"}${isMistakeType(item.auditResult) ? (item.errorFixed ? " (تم التعديل)" : " (بانتظار التعديل)") : ""}${item.errorNote ? " - " + item.errorNote : ""}`
+        : "-";
+      const cells = {
+        index: String(i + 1),
+        grade: item.grade || "-",
+        course: item.course || "-",
+        section: item.section || "-",
+        department: item.department || "-",
+        teacher: item.teacher || "-",
+        auditor: item.auditor || "-",
+        readyCol: item.ready ? (item.readyDate || "نعم") : "لا",
+        auditedCol: item.audited ? (item.auditedDate || "نعم") : "لا",
+        fileStatus: resultText,
+        generalStatus: st.label,
+        approvedCol: item.approved ? (item.approvedDate || "معتمد") : "غير معتمد"
+      };
+      return `<tr>${selectedCols.map(c => `<td>${escapeHtml(cells[c] ?? "-")}</td>`).join("")}</tr>`;
+    }).join("");
+    const bodyHtml = `
+      <div class="meta">
+        <h1>${escapeHtml(titles[mode] || "تقرير التدقيق الداخلي")}</h1>
+        <div>مدرسة الوفاء الثانوية للبنات — التاريخ: ${escapeHtml(nowStr)} — العدد: ${list.length}</div>
+      </div>
+      <table><thead><tr>${thHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>
+    `;
+    closePdfModal();
+    downloadWordDoc(titles[mode], bodyHtml, `AlWafa_Audit_Report_${getTodayISO()}.doc`);
+  }
+
+  async function exportFinalReportWord() {
+    const readiness = getFinalReportReadiness();
+    if (!readiness.isReady) {
+      updateFinalReportLockUI();
+      alert("عذراً، لا يمكن إصدار التقرير الختامي إلا بعد تدقيق جميع الملفات وحل جميع الأخطاء واعتماد 100% من الملفات.");
+      return;
+    }
+    await autoSaveFinalReportDraft();
+    const profile = USER_PROFILES[currentUserKey] || USER_PROFILES.amna;
+    const yearStr = finalReportDraft.academicYear || "2025-2026";
+    const semStr = finalReportDraft.semester || "الفصل الدراسي الثاني";
+    const dateRangeStr = finalReportDraft.dateRange ? ` (${escapeHtml(finalReportDraft.dateRange)})` : "";
+    const includeDist = document.getElementById("frIncludeDistribution").checked;
+    const totalFiles = records.length;
+    const auditedFiles = records.filter(r => r.audited).length;
+    const approvedFiles = records.filter(r => r.approved).length;
+    const totalMistakeRecords = records.filter(r => isMistakeType(r.auditResult)).length;
+    const fixedMistakeRecords = records.filter(r => isMistakeType(r.auditResult) && r.errorFixed).length;
+    const pendingMistakeRecords = records.filter(r => isPendingMistake(r)).length;
+    const mistakePct = totalFiles > 0 ? ((totalMistakeRecords / totalFiles) * 100).toFixed(1) : "0.0";
+
+    const auditorMap = new Map();
+    records.forEach(r => {
+      const a = (r.auditor || "").trim();
+      if (!a) return;
+      if (!auditorMap.has(a)) auditorMap.set(a, { total: 0, audited: 0, courses: [] });
+      const entry = auditorMap.get(a);
+      entry.total += 1;
+      if (r.audited) entry.audited += 1;
+      entry.courses.push(`${r.course} (شعبة ${r.section} - أ. ${r.teacher || "-"})`);
+    });
+    const auditorsCount = auditorMap.size;
+    const countsArr = Array.from(auditorMap.values()).map(v => v.total);
+    const maxFiles = countsArr.length ? Math.max(...countsArr) : 0;
+    const minFiles = countsArr.length ? Math.min(...countsArr) : 0;
+    const avgFiles = countsArr.length ? (countsArr.reduce((s, x) => s + x, 0) / countsArr.length).toFixed(1) : "0";
+
+    const deptMap = new Map();
+    records.forEach(r => {
+      const dept = (r.department || "غير محدد").trim();
+      if (!deptMap.has(dept)) deptMap.set(dept, { total: 0, audited: 0, mistakes: 0, fixed: 0 });
+      const d = deptMap.get(dept);
+      d.total += 1;
+      if (r.audited) d.audited += 1;
+      if (isMistakeType(r.auditResult)) {
+        d.mistakes += 1;
+        if (r.errorFixed) d.fixed += 1;
+      }
+    });
+    const deptRowsHtml = Array.from(deptMap.entries())
+      .sort((a, b) => a[0].localeCompare(b[0], "ar"))
+      .map(([deptName, d], idx) => {
+        const pct = d.total > 0 ? Math.round((d.mistakes / d.total) * 100) : 0;
+        return `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(deptName)}</strong></td><td>${d.total}</td><td>${d.audited}</td><td>${d.mistakes}</td><td>${d.fixed}</td><td>${pct}%</td></tr>`;
+      }).join("");
+
+    let attachmentHtml = "";
+    if (includeDist) {
+      const distRowsHtml = Array.from(auditorMap.entries())
+        .sort((a, b) => a[0].localeCompare(b[0], "ar"))
+        .map(([audName, info], idx) => `<tr><td>${idx + 1}</td><td><strong>${escapeHtml(audName)}</strong></td><td>${info.total}</td><td>${info.audited}</td><td>${escapeHtml(info.courses.join(" ، "))}</td></tr>`)
+        .join("");
+      attachmentHtml = `
+        <div class="fr-page-break"></div>
+        <div class="meta"><h1>مرفق التقرير الختامي: التوزيعة النهائية للمدققات</h1><div>${escapeHtml(semStr)} — ${escapeHtml(yearStr)}</div></div>
+        <table><thead><tr><th>ت</th><th>اسم المعلمة المدققة</th><th>عدد الملفات</th><th>المدقق فعلياً</th><th>المقررات والشعب المسندة</th></tr></thead><tbody>${distRowsHtml}</tbody></table>
+      `;
+    }
+
+    const bodyHtml = `
+      <div class="meta">
+        <h1>لجنة التدقيق الداخلي — العام الدراسي ${escapeHtml(yearStr)} (${escapeHtml(semStr)})</h1>
+        <h2>التقرير الختامي لأعمال اللجنة — مدرسة الوفاء الثانوية للبنات</h2>
+      </div>
+      <p>${escapeHtml(finalReportDraft.committeeIntro)}${dateRangeStr}</p>
+      <p>بلغ عدد المعلمات المدققات <strong>${auditorsCount}</strong> لعدد <strong>${totalFiles}</strong> ملف (مدقق: <strong>${auditedFiles}</strong>، معتمد: <strong>${approvedFiles}</strong>، بحد أعلى <strong>${maxFiles}</strong> وحد أدنى <strong>${minFiles}</strong> ومتوسط <strong>${avgFiles}</strong>).</p>
+      <h3>أولاً: ملاحظات أثناء عملية التدقيق</h3>
+      ${textLinesToHtmlList(finalReportDraft.auditNotes)}
+      <h3>ثانياً: الأخطاء والنواقص المرصودة أثناء عملية التدقيق</h3>
+      <p>إجمالي الحالات: <strong>${totalMistakeRecords}</strong> بنسبة <strong>${mistakePct}%</strong> (معدّل: <strong>${fixedMistakeRecords}</strong>، متبقٍ: <strong>${pendingMistakeRecords}</strong>).</p>
+      <table><thead><tr><th>ت</th><th>القسم العلمي</th><th>عدد الملفات</th><th>المدققة</th><th>الأخطاء/النواقص</th><th>تم تعديله</th><th>نسبة الأخطاء</th></tr></thead><tbody>${deptRowsHtml}</tbody></table>
+      ${textLinesToHtmlList(finalReportDraft.errorCauses)}
+      <h3>ثالثاً: التوصيات</h3>
+      ${textLinesToHtmlList(finalReportDraft.recommendations)}
+      <div class="fr-footer">أُعدّ التقرير بواسطة: ${escapeHtml(profile.name)} — التاريخ: ${escapeHtml(new Date().toLocaleDateString("ar-BH", { dateStyle: "full" }))}</div>
+      ${attachmentHtml}
+    `;
+    closeFinalReportModal();
+    downloadWordDoc("التقرير الختامي", bodyHtml, `AlWafa_Final_Report_${getTodayISO()}.doc`);
+  }
+
 </script>
 </body>
 </html>
