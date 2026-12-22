@@ -27,28 +27,24 @@
       --border: #dce3ec;
       --radius: 12px;
     }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       font-family: 'Tajawal', sans-serif;
     }
-
     body {
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
       padding-bottom: 40px;
     }
-
     header {
       background: linear-gradient(135deg, var(--primary), #2c5282);
       color: #fff;
       padding: 16px 20px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.08);
     }
-
     .header-inner {
       max-width: 1440px;
       margin: 0 auto;
@@ -58,17 +54,14 @@
       align-items: center;
       gap: 12px;
     }
-
     .header-title h1 {
       font-size: 1.32rem;
       font-weight: 800;
     }
-
     .header-title p {
       font-size: 0.88rem;
       opacity: 0.92;
     }
-
     .sync-badge {
       display: inline-flex;
       align-items: center;
@@ -79,24 +72,20 @@
       font-weight: 700;
       background: rgba(255,255,255,0.16);
     }
-
     .sync-dot {
       width: 9px;
       height: 9px;
       border-radius: 50%;
       background: #48bb78;
     }
-
     .sync-dot.local {
       background: #ecc94b;
     }
-
     .container {
       max-width: 1440px;
       margin: 18px auto;
       padding: 0 14px;
     }
-
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -105,29 +94,24 @@
       margin-bottom: 16px;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
     }
-
     .login-box {
       max-width: 450px;
       margin: 36px auto;
     }
-
     .login-box h2 {
       color: var(--primary);
       margin-bottom: 6px;
       font-size: 1.3rem;
     }
-
     .form-group {
       margin-bottom: 14px;
     }
-
     label {
       display: block;
       font-weight: 700;
       margin-bottom: 5px;
       font-size: 0.9rem;
     }
-
     input[type="text"],
     input[type="password"],
     input[type="date"],
@@ -140,18 +124,15 @@
       font-size: 0.92rem;
       background: #fff;
     }
-
     textarea {
       resize: vertical;
       line-height: 1.65;
     }
-
     select.table-select {
       padding: 5px 8px;
       font-size: 0.82rem;
       min-width: 155px;
     }
-
     input.table-date {
       padding: 4px 6px;
       font-size: 0.78rem;
@@ -160,7 +141,6 @@
       color: var(--primary);
       background: #f8fafc;
     }
-
     input.table-note {
       padding: 4px 7px;
       font-size: 0.8rem;
@@ -168,13 +148,11 @@
       min-width: 135px;
       margin-top: 4px;
     }
-
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.15);
     }
-
     .btn {
       display: inline-flex;
       align-items: center;
@@ -189,7 +167,6 @@
       transition: 0.15s ease;
       text-decoration: none;
     }
-
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: #152a47; }
     .btn-accent { background: var(--accent); color: #fff; }
@@ -203,7 +180,6 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
     .btn-block { width: 100%; }
-
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -212,14 +188,12 @@
       align-items: center;
       margin-bottom: 14px;
     }
-
     .toolbar-group {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
     }
-
     .role-pill {
       display: inline-block;
       background: var(--primary-light);
@@ -229,7 +203,6 @@
       font-size: 0.8rem;
       font-weight: 700;
     }
-
     .initial-import-banner {
       background: #ebf4ff;
       border: 2px dashed var(--accent);
@@ -238,45 +211,38 @@
       text-align: center;
       margin-bottom: 16px;
     }
-
     .initial-import-banner h3 {
       color: var(--primary);
       margin-bottom: 6px;
     }
-
     .initial-import-banner p {
       color: var(--muted);
       font-size: 0.9rem;
       margin-bottom: 14px;
     }
-
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
-
     .stat-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 13px 15px;
     }
-
     .stat-card .label {
       color: var(--muted);
       font-size: 0.82rem;
       font-weight: 700;
     }
-
     .stat-card .value {
       font-size: 1.55rem;
       font-weight: 800;
       color: var(--primary);
       margin-top: 2px;
     }
-
     .dept-panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -284,7 +250,6 @@
       padding: 13px 16px;
       margin-bottom: 14px;
     }
-
     .dept-panel-header {
       display: flex;
       justify-content: space-between;
@@ -292,27 +257,23 @@
       cursor: pointer;
       user-select: none;
     }
-
     .dept-panel-header h3 {
       font-size: 0.96rem;
       color: var(--primary);
       font-weight: 800;
     }
-
     .dept-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
       margin-top: 12px;
     }
-
     .dept-item {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 10px 12px;
     }
-
     .dept-item-top {
       display: flex;
       justify-content: space-between;
@@ -321,7 +282,6 @@
       color: var(--primary);
       margin-bottom: 5px;
     }
-
     .progress-track {
       width: 100%;
       height: 8px;
@@ -330,21 +290,18 @@
       overflow: hidden;
       margin-bottom: 5px;
     }
-
     .progress-fill {
       height: 100%;
       background: var(--success);
       border-radius: 999px;
       transition: width 0.3s ease;
     }
-
     .dept-item-sub {
       font-size: 0.76rem;
       color: var(--muted);
       display: flex;
       justify-content: space-between;
     }
-
     .tools-bar {
       display: flex;
       flex-wrap: wrap;
@@ -357,14 +314,12 @@
       padding: 13px 15px;
       margin-bottom: 14px;
     }
-
     .filters {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 10px;
       margin-bottom: 12px;
     }
-
     .mobile-scroll-hint {
       display: none;
       font-size: 0.78rem;
@@ -375,21 +330,18 @@
       padding: 4px 8px;
       border-radius: 6px;
     }
-
     .table-wrap {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       border: 1px solid var(--border);
       border-radius: 10px;
     }
-
     table {
       width: 100%;
       border-collapse: collapse;
       min-width: 1180px;
       background: #fff;
     }
-
     th, td {
       padding: 9px 10px;
       border-bottom: 1px solid var(--border);
@@ -397,7 +349,6 @@
       font-size: 0.85rem;
       vertical-align: middle;
     }
-
     th {
       background: var(--primary-light);
       color: var(--primary);
@@ -407,15 +358,12 @@
       top: 0;
       z-index: 2;
     }
-
     tr:hover td {
       background: #fafcff;
     }
-
     tr.extra-row td {
       background: #fff5f5;
     }
-
     .badge {
       display: inline-block;
       padding: 3px 9px;
@@ -424,14 +372,12 @@
       font-weight: 700;
       white-space: nowrap;
     }
-
     .badge-pending { background: #edf2f7; color: #4a5568; }
     .badge-ready { background: var(--warning-bg); color: var(--warning); }
     .badge-audited-clean { background: var(--success-bg); color: var(--success); }
     .badge-audited-mistake { background: var(--danger-bg); color: var(--danger); }
     .badge-audited-fixed { background: #fef3c7; color: #92400e; }
     .badge-approved { background: #dbeafe; color: #1e40af; }
-
     .conflict-tag {
       display: inline-block;
       margin-top: 4px;
@@ -442,7 +388,6 @@
       font-size: 0.73rem;
       font-weight: 800;
     }
-
     .fix-box {
       margin-top: 6px;
       padding: 6px 8px;
@@ -450,12 +395,10 @@
       background: #fff5f5;
       border: 1px solid #feb2b2;
     }
-
     .fix-box.fixed {
       background: #f0fff4;
       border-color: #9ae6b4;
     }
-
     .toggle-check {
       display: inline-flex;
       align-items: center;
@@ -465,43 +408,36 @@
       font-weight: 700;
       font-size: 0.82rem;
     }
-
     .toggle-check input[type="checkbox"] {
       width: 18px;
       height: 18px;
       cursor: pointer;
     }
-
     .toggle-check input:disabled,
     select:disabled,
     input:disabled {
       cursor: not-allowed;
       opacity: 0.42;
     }
-
     .cell-stack {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
     }
-
     .date-subtext {
       font-size: 0.73rem;
       color: var(--muted);
       margin-top: 2px;
       white-space: nowrap;
     }
-
     .hidden { display: none !important; }
-
     .error-msg {
       color: var(--danger);
       font-size: 0.88rem;
       font-weight: 700;
       margin-top: 8px;
     }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -512,7 +448,6 @@
       z-index: 999;
       padding: 14px;
     }
-
     .modal-card {
       background: #fff;
       border-radius: var(--radius);
@@ -523,12 +458,10 @@
       max-height: 92vh;
       overflow-y: auto;
     }
-
     .modal-card h3 {
       color: var(--primary);
       margin-bottom: 12px;
     }
-
     .cols-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -539,7 +472,6 @@
       border: 1px solid var(--border);
       margin-top: 6px;
     }
-
     .cols-grid label {
       display: flex;
       align-items: center;
@@ -548,18 +480,15 @@
       font-size: 0.86rem;
       cursor: pointer;
     }
-
     .cols-grid input[type="checkbox"] {
       width: 16px;
       height: 16px;
     }
-
     .settings-section {
       border-top: 1px solid var(--border);
       padding-top: 14px;
       margin-top: 14px;
     }
-
     .staff-row {
       display: flex;
       flex-wrap: wrap;
@@ -572,7 +501,6 @@
       border-radius: 6px;
       margin-bottom: 6px;
     }
-
     .merge-panel {
       width: 100%;
       margin-top: 6px;
@@ -585,14 +513,12 @@
       gap: 6px;
       align-items: center;
     }
-
     .wa-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       margin-bottom: 12px;
     }
-
     .wa-tab {
       padding: 7px 11px;
       border-radius: 8px;
@@ -602,13 +528,11 @@
       font-weight: 700;
       cursor: pointer;
     }
-
     .wa-tab.active {
       background: var(--whatsapp);
       color: #fff;
       border-color: var(--whatsapp);
     }
-
     /* Mobile Responsiveness */
     @media (max-width: 768px) {
       header { padding: 14px 14px; }
@@ -631,12 +555,11 @@
       .modal-card { padding: 16px; }
       .wa-tab { flex: 1 1 48%; text-align: center; }
     }
-
     .final-report-sheet {
       display: none;
     }
     @media print {
-      @page { size: A4 landscape; margin: 10mm; }
+      @page { size: A4 portrait; margin: 10mm; }
       body { background: #fff; padding: 0; }
       header, .no-print, .modal-backdrop, .mobile-scroll-hint { display: none !important; }
       .card { border: none; box-shadow: none; padding: 0; }
@@ -726,7 +649,6 @@
   </style>
 </head>
 <body>
-
 <header>
   <div class="header-inner">
     <div class="header-title">
@@ -739,7 +661,6 @@
     </div>
   </div>
 </header>
-
 <div class="container">
   <!-- Login View -->
   <div id="loginView" class="card login-box">
@@ -763,7 +684,6 @@
     <button class="btn btn-primary btn-block" onclick="handleLogin()">دخول النظام</button>
     <div id="loginError" class="error-msg hidden">رمز الدخول غير صحيح أو تم إيقاف الرمز الافتراضي. يرجى التأكد من الرمز المحدّث.</div>
   </div>
-
   <!-- Main App View -->
   <div id="appView" class="hidden">
     <div id="printHeader" class="hidden">
@@ -771,7 +691,6 @@
       <p id="printMeta" style="margin-top:4px; font-weight:700;"></p>
     </div>
     <div id="printStats" class="hidden"></div>
-
     <!-- Top Toolbar -->
     <div class="toolbar no-print">
       <div class="toolbar-group">
@@ -785,7 +704,6 @@
         <button class="btn btn-danger btn-sm" onclick="handleLogout()">خروج</button>
       </div>
     </div>
-
     <!-- Initial Import Banner (Shown ONLY when database is empty & user is Amna) -->
     <div id="initialImportBanner" class="initial-import-banner no-print hidden">
       <h3>مرحباً أ. آمنة — قاعدة البيانات فارغة حالياً</h3>
@@ -795,7 +713,6 @@
         <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event)" />
       </label>
     </div>
-
     <!-- Live Dashboard Stats -->
     <div class="stats-grid">
       <div class="stat-card">
@@ -819,7 +736,6 @@
         <div class="value" id="statApproved" style="color: #1e40af;">0</div>
       </div>
     </div>
-
     <!-- Collapsible Department Progress Bars -->
     <div class="dept-panel no-print">
       <div class="dept-panel-header" onclick="toggleDeptPanel()">
@@ -828,7 +744,6 @@
       </div>
       <div class="dept-grid hidden" id="deptProgressGrid"></div>
     </div>
-
     <!-- Reports, Daily Print & WhatsApp Tools Bar -->
     <div class="tools-bar no-print">
       <div class="toolbar-group">
@@ -843,7 +758,6 @@
         <button class="btn btn-whatsapp btn-sm" onclick="openWhatsAppModal('approval')">رسائل واتساب الجاهزة (4 قوالب)</button>
       </div>
     </div>
-
     <!-- Filters & Main Table -->
     <div class="card">
       <div class="filters no-print">
@@ -864,9 +778,7 @@
           <option value="all">جميع المدققات</option>
         </select>
       </div>
-
       <div class="mobile-scroll-hint no-print">↔ اسحبي الجدول أفقياً لاستعراض جميع الأعمدة والحالات</div>
-
       <div class="table-wrap">
         <table>
           <thead>
@@ -892,7 +804,6 @@
     </div>
   </div>
 </div>
-
 <!-- Custom PDF Modal -->
 <div id="pdfModal" class="modal-backdrop hidden no-print">
   <div class="modal-card">
@@ -909,7 +820,6 @@
         <option value="ready_approval">تقرير الملفات السليمة/المعدلة الجاهزة للاعتماد</option>
       </select>
     </div>
-
     <div class="form-group">
       <label>2. حدد الحقول (الأعمدة) التي تريد إظهارها في ملف الـ PDF:</label>
       <div class="cols-grid" id="pdfColsSelector">
@@ -927,18 +837,15 @@
         <label><input type="checkbox" value="approvedCol" /> حالة الاعتماد</label>
       </div>
     </div>
-
     <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px;">
       ملاحظة: عند الضغط على الزر أدناه ستظهر نافذة الطباعة، اختر الوجهة <strong>Save as PDF / حفظ بتنسيق PDF</strong>.
     </p>
-
     <div style="display:flex; gap:8px; justify-content:flex-end;">
       <button class="btn btn-outline" onclick="closePdfModal()">إلغاء</button>
       <button class="btn btn-primary" onclick="executeCustomPdf()">توليد وحفظ كـ PDF</button>
     </div>
   </div>
 </div>
-
 <!-- WhatsApp & Auditors List Modal -->
 <div id="waModal" class="modal-backdrop hidden no-print">
   <div class="modal-card">
@@ -949,12 +856,10 @@
       <button class="wa-tab" id="tab_auditors" onclick="switchWaTab('auditors')">3. إشعار المدققات بالملفات</button>
       <button class="wa-tab" id="tab_mistakes" onclick="switchWaTab('mistakes')">4. معلمات لديهن أخطاء للتعديل</button>
     </div>
-
     <div class="form-group">
       <label id="waPreviewLabel">نص الرسالة الجاهز للنسخ والإرسال عبر واتساب:</label>
       <textarea id="waMessageBox" rows="11"></textarea>
     </div>
-
     <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
       <span id="copyConfirm" style="color:var(--success); font-weight:800; font-size:0.86rem;"></span>
       <div style="display:flex; gap:8px;">
@@ -965,7 +870,6 @@
     </div>
   </div>
 </div>
-
 <!-- Staff Management, Deduplication & Deletion Modal (Amna Only) -->
 <div id="staffModal" class="modal-backdrop hidden no-print">
   <div class="modal-card">
@@ -985,7 +889,6 @@
       </div>
       <button class="btn btn-primary" onclick="addCustomStaff()">إضافة</button>
     </div>
-
     <div class="settings-section">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
         <h4 style="color:var(--primary); font-size:0.94rem;">جميع المعلمات في النظام (لدمج المكرر أو الحذف):</h4>
@@ -993,13 +896,11 @@
       </div>
       <div id="allStaffList" style="max-height:300px; overflow-y:auto; border:1px solid var(--border); border-radius:8px; padding:8px; background:var(--bg);"></div>
     </div>
-
     <div style="display:flex; justify-content:flex-end; margin-top:14px;">
       <button class="btn btn-outline" onclick="closeStaffModal()">إغلاق</button>
     </div>
   </div>
 </div>
-
 <!-- Final Committee Report & Live Notes Modal (Amna, Amal, Rasha) -->
 <div id="finalReportModal" class="modal-backdrop hidden no-print">
   <div class="modal-card" style="max-width: 780px;">
@@ -1064,12 +965,10 @@
     </div>
   </div>
 </div>
-
 <!-- Settings Modal (Amna Only) -->
 <div id="settingsModal" class="modal-backdrop hidden no-print">
   <div class="modal-card">
     <h3>إعدادات النظام (أ. آمنة مخلوق)</h3>
-
     <div style="background:#ebf8ff; border:1px solid #90cdf4; padding:12px; border-radius:9px; margin-bottom:12px;">
       <label style="color: var(--primary); margin-bottom: 4px;">0. تنظيف الصفوف الزائدة / الإحصائية أسفل الجدول</label>
       <p style="font-size: 0.81rem; color: var(--text); margin-bottom: 8px;">
@@ -1077,7 +976,6 @@
       </p>
       <button class="btn btn-accent btn-sm" onclick="cleanJunkRows(); closeSettingsModal();">تنظيف الصفوف الزائدة الآن</button>
     </div>
-
     <div style="background:#f0fff4; border:1px solid #9ae6b4; padding:12px; border-radius:9px; margin-bottom:12px;">
       <label style="color: var(--success); margin-bottom: 4px;">1. تحديث الأسماء والأقسام من Excel (مع الحفاظ على تعديلاتكِ في الموقع)</label>
       <p style="font-size: 0.81rem; color: var(--text); margin-bottom: 8px;">
@@ -1088,7 +986,6 @@
         <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelSmartMerge(event); closeSettingsModal();" />
       </label>
     </div>
-
     <div style="background:#fff5f5; border:1px solid #feb2b2; padding:12px; border-radius:9px;">
       <label style="color: var(--danger); margin-bottom: 4px;">2. استبدال قاعدة البيانات بالكامل من Excel</label>
       <p style="font-size: 0.81rem; color: var(--muted); margin-bottom: 8px;">
@@ -1099,7 +996,6 @@
         <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelUpload(event); closeSettingsModal();" />
       </label>
     </div>
-
     <div class="settings-section">
       <h4 style="color: var(--primary); margin-bottom: 6px; font-size: 0.96rem;">تعديل رموز الدخول (وإلغاء الرمز الافتراضي نهائياً)</h4>
       <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 10px;">
@@ -1122,21 +1018,17 @@
         <input type="text" id="code_leadership" />
       </div>
     </div>
-
     <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
       <button class="btn btn-outline" onclick="closeSettingsModal()">إغلاق</button>
       <button class="btn btn-primary" onclick="saveAccessCodes()">حفظ الرموز وتفعيلها سحابياً</button>
     </div>
   </div>
 </div>
-
 <!-- Printable Formal Final Report Container -->
 <div id="finalReportSheet" class="final-report-sheet"></div>
-
 <!-- Firebase SDKs -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
 <script>
   const firebaseConfig = {
     apiKey: "AIzaSyDUwEUupuV6aaj7D0svRbKu7kmFD05au5Q",
@@ -1147,14 +1039,12 @@
     messagingSenderId: "997979683718",
     appId: "1:997979683718:web:624f88d77178bb3c6fca07"
   };
-
   const FALLBACK_DEFAULT_CODES = {
     amna: "amna2026",
     amal: "amal2026",
     rasha: "rasha2026",
     leadership: "a2026"
   };
-
   const USER_PROFILES = {
     amna: {
       name: "أ. آمنة مخلوق",
@@ -1189,7 +1079,6 @@
       isReadOnly: true
     }
   };
-
   let accessCodes = { ...FALLBACK_DEFAULT_CODES };
   let codesLoadedFromCloud = false;
   let db = null;
@@ -1202,7 +1091,6 @@
   let customStaff = [];
   const COLLECTION_NAME = "audit_records";
   const SETTINGS_DOC = "system_settings";
-
   try {
     const savedCodes = localStorage.getItem(CODES_STORAGE_KEY);
     if (savedCodes) accessCodes = { ...FALLBACK_DEFAULT_CODES, ...JSON.parse(savedCodes) };
@@ -1211,7 +1099,6 @@
     const savedStaff = localStorage.getItem(STAFF_STORAGE_KEY);
     if (savedStaff) customStaff = JSON.parse(savedStaff);
   } catch (e) {}
-
   (function initFirebase() {
     try {
       if (firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_")) {
@@ -1220,7 +1107,6 @@
         isCloudEnabled = true;
         document.getElementById("syncDot").classList.remove("local");
         document.getElementById("syncText").textContent = "متصل بالمزامنة السحابية الحية";
-
         db.collection(SETTINGS_DOC).doc("access_codes").onSnapshot((doc) => {
           if (doc.exists) {
             const cloudData = doc.data();
@@ -1234,7 +1120,6 @@
             localStorage.setItem(CODES_STORAGE_KEY, JSON.stringify(accessCodes));
           }
         });
-
         db.collection(SETTINGS_DOC).doc("custom_staff").onSnapshot((doc) => {
           if (doc.exists && Array.isArray(doc.data().list)) {
             customStaff = doc.data().list;
@@ -1257,7 +1142,6 @@
       document.getElementById("syncText").textContent = "وضع التخزين المحلي";
     }
   })();
-
   function getTodayISO() {
     const d = new Date();
     const yyyy = d.getFullYear();
@@ -1265,7 +1149,6 @@
     const dd = String(d.getDate()).padStart(2, "0");
     return `${yyyy}-${mm}-${dd}`;
   }
-
   function normalizeDateToISO(val) {
     if (!val) return "";
     const s = String(val).trim();
@@ -1279,12 +1162,10 @@
     }
     return "";
   }
-
   async function handleLogin() {
     const userKey = document.getElementById("userSelect").value;
     const code = document.getElementById("accessCodeInput").value.trim();
     const errEl = document.getElementById("loginError");
-
     if (isCloudEnabled && db && !codesLoadedFromCloud) {
       try {
         const snap = await db.collection(SETTINGS_DOC).doc("access_codes").get();
@@ -1301,7 +1182,6 @@
         }
       } catch (e) {}
     }
-
     if (accessCodes[userKey] && code === accessCodes[userKey]) {
       currentUserKey = userKey;
       const profile = USER_PROFILES[userKey];
@@ -1310,27 +1190,23 @@
       document.getElementById("appView").classList.remove("hidden");
       document.getElementById("userWelcome").textContent = "مرحباً: " + profile.name;
       document.getElementById("roleBadge").textContent = profile.roleLabel;
-
       document.querySelectorAll(".amna-only").forEach(el => {
         el.classList.toggle("hidden", !profile.isAmna);
       });
       document.querySelectorAll(".committee-only").forEach(el => {
         el.classList.toggle("hidden", !profile.canAudit);
       });
-
       subscribeData();
     } else {
       errEl.classList.remove("hidden");
     }
   }
-
   function handleLogout() {
     currentUserKey = null;
     document.getElementById("accessCodeInput").value = "";
     document.getElementById("appView").classList.add("hidden");
     document.getElementById("loginView").classList.remove("hidden");
   }
-
   function subscribeData() {
     if (isCloudEnabled && db) {
       db.collection(COLLECTION_NAME).orderBy("index", "asc").onSnapshot((snapshot) => {
@@ -1343,12 +1219,10 @@
       refreshUI();
     }
   }
-
   function refreshUI() {
     const profile = USER_PROFILES[currentUserKey] || USER_PROFILES.leadership;
     const showInitialBanner = profile.isAmna && records.length === 0;
     document.getElementById("initialImportBanner").classList.toggle("hidden", !showInitialBanner);
-
     updateFilters();
     renderDeptProgress();
     renderTable();
@@ -1356,15 +1230,12 @@
       updateFinalReportLockUI();
     }
   }
-
   function toggleDeptPanel() {
     document.getElementById("deptProgressGrid").classList.toggle("hidden");
   }
-
   function renderDeptProgress() {
     const grid = document.getElementById("deptProgressGrid");
     const deptMap = new Map();
-
     records.forEach(r => {
       const dept = (r.department || "غير محدد").trim();
       if (!deptMap.has(dept)) deptMap.set(dept, { total: 0, audited: 0, mistakes: 0 });
@@ -1373,7 +1244,6 @@
       if (r.audited) entry.audited += 1;
       if (isPendingMistake(r)) entry.mistakes += 1;
     });
-
     let html = "";
     deptMap.forEach((stat, deptName) => {
       const pct = stat.total > 0 ? Math.round((stat.audited / stat.total) * 100) : 0;
@@ -1395,14 +1265,12 @@
     });
     grid.innerHTML = html;
   }
-
   function parseBool(val) {
     if (val === true || val === 1) return true;
     if (val === false || val === 0 || val === null || val === undefined) return false;
     const s = String(val).trim().toLowerCase();
     return ["true", "1", "yes", "y", "نعم", "تم", "جاهز", "معتمد", "✓", "✔", "☑"].includes(s);
   }
-
   function cleanHeaderStr(s) {
     return String(s || "")
       .replace(/[\u200B-\u200D\uFEFF\u0640]/g, "")
@@ -1413,7 +1281,6 @@
       .trim()
       .toLowerCase();
   }
-
   function getCol(row, candidates, fuzzyKeywords = []) {
     const keys = Object.keys(row);
     for (const cand of candidates) {
@@ -1432,7 +1299,6 @@
     }
     return "";
   }
-
   function parseSheetSmartly(sheet) {
     const aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", raw: false });
     let headerIdx = 0;
@@ -1456,7 +1322,6 @@
     }
     return dataRows;
   }
-
   function isValidCourseRecord(courseVal, sectionVal, teacherVal) {
     const combined = `${courseVal} ${sectionVal} ${teacherVal}`;
     const junkWords = [
@@ -1468,7 +1333,6 @@
     if (!courseVal || !sectionVal) return false;
     return true;
   }
-
   function normalizeAuditResult(rawText, isAudited) {
     const s = String(rawText || "").trim();
     if (!s) return isAudited ? "بدون اخطاء" : "";
@@ -1478,32 +1342,26 @@
     if (s.includes("خطأ") || s.includes("أخطاء") || s.includes("اخطاء")) return "اخطاء لا تغير الدرجة";
     return "بدون اخطاء";
   }
-
   function isMistakeType(result) {
     return result === "اخطاء لا تغير الدرجة" || result === "اخطاء تغير الدرجة" || result === "نواقص";
   }
-
   function isPendingMistake(item) {
     return item.audited && isMistakeType(item.auditResult) && !item.errorFixed;
   }
-
   function canBeApproved(item) {
     if (!item.audited) return false;
     if (!isMistakeType(item.auditResult)) return true;
     return Boolean(item.errorFixed);
   }
-
   function handleExcelUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
-
     const reader = new FileReader();
     reader.onload = async function(e) {
       const data = new Uint8Array(e.target.result);
       const workbook = XLSX.read(data, { type: "array" });
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const rows = parseSheetSmartly(sheet);
-
       const mapped = rows
         .filter(row => {
           const courseVal = String(getCol(row, ["رمز المقرر", "المقرر", "Course"], ["رمز"])).trim();
@@ -1519,7 +1377,6 @@
           const errorFixedVal = parseBool(getCol(row, ["تم تعديل الأخطاء؟", "تم تعديل الاخطاء", "تم التعديل"]));
           const approvedRaw = parseBool(getCol(row, ["تم اعتماده؟", "تم اعتماده", "معتمد"]));
           const approvedVal = (auditedVal && (!isMistakeType(auditResultVal) || errorFixedVal)) ? approvedRaw : false;
-
           return {
             index: idx,
             grade: String(getCol(row, ["المستوى", "الصف"])).trim(),
@@ -1540,12 +1397,9 @@
             updatedAt: new Date().toISOString()
           };
         });
-
       const teachersDetected = mapped.filter(r => r.teacher !== "").length;
       const deptsDetected = new Set(mapped.map(r => r.department).filter(Boolean)).size;
-
       await saveAllRecords(mapped);
-
       alert(
         `تم استيراد ${mapped.length} ملف وتحديث السحابة بنجاح!\n` +
         `• تم التعرف على أسماء المعلمات في: ${teachersDetected} سجل\n` +
@@ -1557,18 +1411,15 @@
     };
     reader.readAsArrayBuffer(file);
   }
-
   function handleExcelSmartMerge(event) {
     const file = event.target.files[0];
     if (!file) return;
-
     const reader = new FileReader();
     reader.onload = async function(e) {
       const data = new Uint8Array(e.target.result);
       const workbook = XLSX.read(data, { type: "array" });
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const rows = parseSheetSmartly(sheet);
-
       const excelLookup = new Map();
       rows.forEach(row => {
         const courseVal = String(getCol(row, ["رمز المقرر", "المقرر"], ["رمز"])).trim();
@@ -1584,7 +1435,6 @@
           });
         }
       });
-
       let updatedCount = 0;
       const cleanedAndMerged = records
         .filter(rec => isValidCourseRecord((rec.course || "").trim(), (rec.section || "").trim(), (rec.teacher || "").trim()))
@@ -1603,7 +1453,6 @@
             updatedAt: new Date().toISOString()
           };
         });
-
       await saveAllRecords(cleanedAndMerged);
       alert(
         `تم التنظيف والدمج بنجاح!\n` +
@@ -1614,7 +1463,6 @@
     };
     reader.readAsArrayBuffer(file);
   }
-
   async function cleanJunkRows() {
     const valid = records.filter(rec => isValidCourseRecord((rec.course || "").trim(), (rec.section || "").trim(), (rec.teacher || "").trim()));
     const removedCount = records.length - valid.length;
@@ -1626,7 +1474,6 @@
     await saveAllRecords(reindexed);
     alert(`تم تنظيف وحذف ${removedCount} صف زائد بنجاح! العدد الحالي: ${reindexed.length} ملف.`);
   }
-
   async function deleteSingleRow(idx) {
     const item = records[idx];
     if (!item) return;
@@ -1635,7 +1482,6 @@
     const remaining = records.filter((_, i) => i !== idx).map((r, i) => ({ ...r, index: i }));
     await saveAllRecords(remaining);
   }
-
   /* Staff Management, Deduplication & Deletion */
   function getAllUniqueStaff() {
     const map = new Map();
@@ -1664,7 +1510,6 @@
     });
     return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name, "ar"));
   }
-
   function openStaffModal() {
     const depts = [...new Set([
       ...records.map(r => r.department).filter(Boolean),
@@ -1675,13 +1520,10 @@
     renderAllStaffList();
     document.getElementById("staffModal").classList.remove("hidden");
   }
-
   function closeStaffModal() {
     document.getElementById("staffModal").classList.add("hidden");
   }
-
   let currentFilteredStaff = [];
-
   function renderAllStaffList() {
     const box = document.getElementById("allStaffList");
     const q = (document.getElementById("staffSearchInput").value || "").trim().toLowerCase();
@@ -1689,18 +1531,15 @@
     currentFilteredStaff = q
       ? allStaff.filter(s => s.name.toLowerCase().includes(q) || s.department.toLowerCase().includes(q))
       : allStaff;
-
     if (currentFilteredStaff.length === 0) {
       box.innerHTML = '<p style="color:var(--muted); font-size:0.85rem; text-align:center; padding:10px;">لا توجد أسماء مطابقة.</p>';
       return;
     }
-
     box.innerHTML = currentFilteredStaff.map((s, idx) => {
       const otherOptions = allStaff
         .filter(other => other.name !== s.name)
         .map(other => `<option value="${escapeHtml(other.name)}">${escapeHtml(other.name)}</option>`)
         .join("");
-
       return `
         <div class="staff-row">
           <div>
@@ -1725,25 +1564,21 @@
       `;
     }).join("");
   }
-
   function toggleMergePanel(idx) {
     const el = document.getElementById("mergePanel_" + idx);
     if (el) el.classList.toggle("hidden");
   }
-
   async function executeStaffMergeByIdx(idx) {
     const item = currentFilteredStaff[idx];
     if (!item) return;
     const oldName = (item.name || "").trim();
     const selectEl = document.getElementById("mergeTarget_" + idx);
     const targetName = selectEl ? selectEl.value.trim() : "";
-
     if (!targetName) {
       alert("يرجى اختيار الاسم الصحيح المعتمد من القائمة أولاً.");
       return;
     }
     if (!confirm(`سيتم استبدال الاسم:\n"${oldName}"\nبالاسم المعتمد:\n"${targetName}"\nفي جميع سجلات المقررات والمدققات وحذف الاسم المكرر. هل أنتِ متأكدة؟`)) return;
-
     const updatedRecords = records.map(r => {
       let changed = false;
       const copy = { ...r };
@@ -1758,35 +1593,29 @@
       if (changed) copy.updatedAt = new Date().toISOString();
       return copy;
     });
-
     customStaff = customStaff.filter(s => (s.name || "").trim() !== oldName);
     localStorage.setItem(STAFF_STORAGE_KEY, JSON.stringify(customStaff));
     if (isCloudEnabled && db) {
       await db.collection(SETTINGS_DOC).doc("custom_staff").set({ list: customStaff });
     }
-
     await saveAllRecords(updatedRecords);
     renderAllStaffList();
     alert("تم دمج الاسم بنجاح في جميع السجلات وحذف التكرار.");
   }
-
   async function deleteStaffByIdx(idx) {
     const item = currentFilteredStaff[idx];
     if (!item) return;
     const staffName = (item.name || "").trim();
     const fileCount = item.count || 0;
-
     const msg = fileCount > 0
       ? `تنبيه: المعلمة "${staffName}" مسجلة حالياً في ${fileCount} ملف.\nفي حال الحذف سيتم إزالة اسمها من تلك الملفات ومن قوائم المدققات نهائياً.\n(إذا أردتِ استبدال اسمها الثلاثي بالرباعي استخدمي زر "دمج / استبدال").\n\nهل تريدين المتابعة بالحذف النهائي؟`
       : `هل أنتِ متأكدة من حذف "${staffName}" من قوائم النظام؟`;
     if (!confirm(msg)) return;
-
     customStaff = customStaff.filter(s => (s.name || "").trim() !== staffName);
     localStorage.setItem(STAFF_STORAGE_KEY, JSON.stringify(customStaff));
     if (isCloudEnabled && db) {
       await db.collection(SETTINGS_DOC).doc("custom_staff").set({ list: customStaff });
     }
-
     const updatedRecords = records.map(r => {
       let changed = false;
       const copy = { ...r };
@@ -1801,18 +1630,15 @@
       if (changed) copy.updatedAt = new Date().toISOString();
       return copy;
     });
-
     await saveAllRecords(updatedRecords);
     renderAllStaffList();
     alert(`تم حذف "${staffName}" من النظام بنجاح.`);
   }
-
   async function addCustomStaff() {
     const nameInput = document.getElementById("newStaffName");
     const deptInput = document.getElementById("newStaffDept");
     const name = nameInput.value.trim();
     const department = deptInput.value.trim();
-
     if (!name) {
       alert("يرجى كتابة اسم المعلمة أولاً.");
       return;
@@ -1821,7 +1647,6 @@
       alert("هذا الاسم مضاف مسبقاً.");
       return;
     }
-
     customStaff.push({ name, department });
     localStorage.setItem(STAFF_STORAGE_KEY, JSON.stringify(customStaff));
     if (isCloudEnabled && db) {
@@ -1832,7 +1657,6 @@
     renderAllStaffList();
     renderTable();
   }
-
   async function saveAllRecords(newRecords) {
     records = newRecords;
     if (isCloudEnabled && db) {
@@ -1849,14 +1673,11 @@
       refreshUI();
     }
   }
-
   async function updateRecordChanges(index, changesObj) {
     const item = records[index];
     if (!item) return;
-
     Object.assign(item, changesObj);
     item.updatedAt = new Date().toISOString();
-
     if (isCloudEnabled && db && item.id) {
       await db.collection(COLLECTION_NAME).doc(item.id).update({
         ...changesObj,
@@ -1868,7 +1689,6 @@
       renderTable();
     }
   }
-
   function handleReadyToggle(idx, checked) {
     const item = records[idx];
     const updates = {
@@ -1877,7 +1697,6 @@
     };
     updateRecordChanges(idx, updates);
   }
-
   function handleAuditedToggle(idx, checked) {
     const item = records[idx];
     const updates = {
@@ -1892,7 +1711,6 @@
     }
     updateRecordChanges(idx, updates);
   }
-
   function handleAuditResultChange(idx, val) {
     const item = records[idx];
     const updates = { auditResult: val };
@@ -1904,7 +1722,6 @@
     }
     updateRecordChanges(idx, updates);
   }
-
   function handleErrorFixedToggle(idx, checked) {
     const updates = { errorFixed: checked };
     if (!checked) {
@@ -1913,7 +1730,6 @@
     }
     updateRecordChanges(idx, updates);
   }
-
   function handleApprovedToggle(idx, checked) {
     const item = records[idx];
     if (checked && !canBeApproved(item)) {
@@ -1927,7 +1743,6 @@
     };
     updateRecordChanges(idx, updates);
   }
-
   function checkDeptConflict(itemDept, auditorName) {
     if (!itemDept || !auditorName) return false;
     const deptNorm = itemDept.trim();
@@ -1948,7 +1763,6 @@
     if (deptNorm === "المواد الاجتماعية" && audDepts.has("الاجتماعيات")) return true;
     return false;
   }
-
   function getAuditorCountsMap() {
     const counts = new Map();
     records.forEach(r => {
@@ -1957,7 +1771,6 @@
     });
     return counts;
   }
-
   function getEligibleAuditors(item) {
     const teacherMap = new Map();
     records.forEach(r => {
@@ -1967,10 +1780,8 @@
     customStaff.forEach(s => {
       if (s.name) teacherMap.set(s.name.trim(), (s.department || "").trim());
     });
-
     const itemDept = (item.department || "").trim();
     const itemTeacher = (item.teacher || "").trim();
-
     const eligible = [];
     teacherMap.forEach((dept, name) => {
       if (name === itemTeacher) return;
@@ -1981,14 +1792,11 @@
       )) return;
       eligible.push(name);
     });
-
     if (item.auditor && !eligible.includes(item.auditor)) {
       eligible.unshift(item.auditor);
     }
-
     return eligible.sort((a, b) => a.localeCompare(b, "ar"));
   }
-
   function getStatus(item) {
     if (item.approved) return { key: "approved", label: "تم اعتماده", cls: "badge-approved" };
     if (item.audited) {
@@ -2003,7 +1811,6 @@
     if (item.ready) return { key: "ready", label: "جاهز للتدقيق", cls: "badge-ready" };
     return { key: "pending", label: "قيد الرصد", cls: "badge-pending" };
   }
-
   function updateFilters() {
     const deptSelect = document.getElementById("deptFilter");
     const currentDept = deptSelect.value;
@@ -2011,7 +1818,6 @@
     deptSelect.innerHTML = '<option value="all">جميع الأقسام</option>' +
       depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
     if (depts.includes(currentDept)) deptSelect.value = currentDept;
-
     const auditorSelect = document.getElementById("auditorFilter");
     const currentAuditor = auditorSelect.value;
     const auditors = [...new Set(records.map(r => r.auditor).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ar"));
@@ -2019,25 +1825,21 @@
       auditors.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
     if (auditors.includes(currentAuditor)) auditorSelect.value = currentAuditor;
   }
-
   function renderTable(printMode = null, visibleCols = null) {
     const search = document.getElementById("searchInput").value.trim().toLowerCase();
     const deptF = document.getElementById("deptFilter").value;
     const statusF = document.getElementById("statusFilter").value;
     const auditorF = document.getElementById("auditorFilter").value;
-
     const totalCount = records.length;
     const submittedCount = records.filter(r => r.ready || r.audited).length;
     const auditedCount = records.filter(r => r.audited).length;
     const pendingMistakesCount = records.filter(r => isPendingMistake(r)).length;
     const approvedCount = records.filter(r => r.approved).length;
-
     document.getElementById("statTotal").textContent = totalCount;
     document.getElementById("statSubmitted").textContent = submittedCount;
     document.getElementById("statAudited").textContent = auditedCount;
     document.getElementById("statMistakes").textContent = pendingMistakesCount;
     document.getElementById("statApproved").textContent = approvedCount;
-
     document.querySelectorAll("th[data-col]").forEach(th => {
       const colName = th.getAttribute("data-col");
       if (visibleCols && !visibleCols.includes(colName)) {
@@ -2046,15 +1848,12 @@
         th.classList.remove("hidden");
       }
     });
-
     const profile = USER_PROFILES[currentUserKey] || USER_PROFILES.leadership;
     const auditorCounts = getAuditorCountsMap();
     const tbody = document.getElementById("recordsBody");
     tbody.innerHTML = "";
-
     const todayISO = getTodayISO();
     let listToRender = records.map((item, idx) => ({ item, idx }));
-
     if (printMode === "daily") {
       listToRender = listToRender.filter(({ item }) =>
         item.readyDate === todayISO || item.auditedDate === todayISO || item.approvedDate === todayISO
@@ -2082,9 +1881,7 @@
         return true;
       });
     }
-
     const showCol = (c) => !visibleCols || visibleCols.includes(c);
-
     listToRender.forEach(({ item, idx }, displayIdx) => {
       const st = getStatus(item);
       const canEditAuditor = profile.canAudit || (profile.isMember && !item.audited);
@@ -2092,10 +1889,8 @@
       const canEditAdminOnly = profile.isAmna;
       const approvalAllowed = canBeApproved(item);
       const canTickApproved = profile.canAudit && approvalAllowed;
-
       const hasConflict = checkDeptConflict(item.department, item.auditor) || (item.teacher && item.auditor && item.teacher.trim() === item.auditor.trim());
       const isSuspiciousExtra = !item.department || !item.teacher || !item.section;
-
       let auditorCellHtml = escapeHtml(item.auditor || "-");
       if (!printMode && canEditAuditor) {
         const eligibleAuditors = getEligibleAuditors(item);
@@ -2109,7 +1904,6 @@
       if (hasConflict) {
         auditorCellHtml += `<div><span class="conflict-tag">تنبيه: تعارض قسم/معلمة</span></div>`;
       }
-
       let readyCellHtml = item.ready ? `✓ نعم${item.readyDate ? '<div class="date-subtext">' + item.readyDate + '</div>' : ''}` : "لا";
       if (!printMode) {
         readyCellHtml = `
@@ -2123,7 +1917,6 @@
           </div>
         `;
       }
-
       let auditedCellHtml = item.audited ? `✓ نعم${item.auditedDate ? '<div class="date-subtext">' + item.auditedDate + '</div>' : ''}` : "لا";
       if (!printMode) {
         auditedCellHtml = `
@@ -2137,7 +1930,6 @@
           </div>
         `;
       }
-
       let resultCellHtml = "-";
       if (item.audited) {
         if (printMode) {
@@ -2172,7 +1964,6 @@
           `;
         }
       }
-
       let approvedCellHtml = item.approved ? `✓ معتمد${item.approvedDate ? '<div class="date-subtext">' + item.approvedDate + '</div>' : ''}` : "غير معتمد";
       if (!printMode) {
         const lockReason = !item.audited
@@ -2190,11 +1981,9 @@
           </div>
         `;
       }
-
       const deleteCellHtml = (!printMode && canEditAdminOnly)
         ? `<td class="no-print"><button class="btn btn-danger btn-sm" style="padding:3px 7px;" title="حذف الصف" onclick="deleteSingleRow(${idx})">✕</button></td>`
         : "";
-
       const tr = document.createElement("tr");
       if (isSuspiciousExtra && !printMode) tr.classList.add("extra-row");
       tr.innerHTML = `
@@ -2219,7 +2008,6 @@
       tbody.appendChild(tr);
     });
   }
-
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
@@ -2227,15 +2015,12 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
-
   function openPdfModal() {
     document.getElementById("pdfModal").classList.remove("hidden");
   }
-
   function closePdfModal() {
     document.getElementById("pdfModal").classList.add("hidden");
   }
-
   function executeCustomPdf() {
     const mode = document.getElementById("pdfReportType").value;
     const selectedCols = Array.from(document.querySelectorAll("#pdfColsSelector input:checked")).map(cb => cb.value);
@@ -2246,14 +2031,12 @@
     closePdfModal();
     triggerPrintWithCols(mode, selectedCols);
   }
-
   function quickPrint(mode) {
     const defaultCols = mode === "daily"
       ? ["index", "grade", "course", "section", "department", "teacher", "auditor", "readyCol", "auditedCol", "fileStatus", "generalStatus", "approvedCol"]
       : ["index", "grade", "course", "section", "department", "teacher", "auditor", "fileStatus", "generalStatus"];
     triggerPrintWithCols(mode, defaultCols);
   }
-
   function triggerPrintWithCols(mode, cols) {
     const titles = {
       all: "التقرير الحي الشامل لحالة التدقيق الداخلي",
@@ -2266,7 +2049,6 @@
     };
     const now = new Date().toLocaleDateString("ar-BH", { dateStyle: "full" });
     document.getElementById("printMeta").textContent = `${titles[mode]} — التاريخ: ${now}`;
-
     const totalCount = records.length;
     const submittedCount = records.filter(r => r.ready || r.audited).length;
     const auditedCount = records.filter(r => r.audited).length;
@@ -2277,14 +2059,12 @@
       <span>المدققة: ${auditedCount}</span>
       <span>أخطاء بانتظار التعديل: ${pendingMistakes}</span>
     `;
-
     renderTable(mode, cols);
     setTimeout(() => {
       window.print();
       setTimeout(() => renderTable(null, null), 350);
     }, 150);
   }
-
   function openSingleMistakeWa(idx) {
     const r = records[idx];
     if (!r) return;
@@ -2304,25 +2084,20 @@
     document.getElementById("waDirectLink").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text);
     document.getElementById("waModal").classList.remove("hidden");
   }
-
   function openWhatsAppModal(defaultTab = "approval") {
     document.getElementById("copyConfirm").textContent = "";
     document.getElementById("waModal").classList.remove("hidden");
     switchWaTab(defaultTab);
   }
-
   function closeWaModal() {
     document.getElementById("waModal").classList.add("hidden");
   }
-
   function switchWaTab(tab) {
     document.querySelectorAll(".wa-tab").forEach(btn => btn.classList.remove("active"));
     document.getElementById("tab_" + tab).classList.add("active");
     document.getElementById("copyConfirm").textContent = "";
-
     const today = new Date().toLocaleDateString("ar-BH");
     let text = "";
-
     if (tab === "approval") {
       const list = records.filter(r => canBeApproved(r) && !r.approved);
       text = `السلام عليكم ورحمة الله وبركاته\n` +
@@ -2357,7 +2132,6 @@
         if (!grouped.has(aud)) grouped.set(aud, []);
         grouped.get(aud).push(r);
       });
-
       text = `السلام عليكم ورحمة الله وبركاته\n` +
              `عزيزاتنا المعلمات الفاضلات، نود إشعاركن بوصول ملفات التدقيق الداخلي المخصصة لكن في الكنترول (${today}):\n\n`;
       if (grouped.size === 0) {
@@ -2385,11 +2159,9 @@
         text += `\nشاكرين لكن سرعة الاستجابة والتعاون.`;
       }
     }
-
     document.getElementById("waMessageBox").value = text;
     document.getElementById("waDirectLink").href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(text);
   }
-
   function copyWaText() {
     const box = document.getElementById("waMessageBox");
     box.select();
@@ -2398,18 +2170,15 @@
       document.getElementById("copyConfirm").textContent = "✓ تم نسخ الرسالة بنجاح!";
     });
   }
-
   function openSettingsModal() {
     Object.keys(FALLBACK_DEFAULT_CODES).forEach(k => {
       document.getElementById("code_" + k).value = accessCodes[k] || "";
     });
     document.getElementById("settingsModal").classList.remove("hidden");
   }
-
   function closeSettingsModal() {
     document.getElementById("settingsModal").classList.add("hidden");
   }
-
   async function saveAccessCodes() {
     const updated = {};
     for (const k of Object.keys(FALLBACK_DEFAULT_CODES)) {
@@ -2432,10 +2201,8 @@
     closeSettingsModal();
     alert("تم حفظ رموز الدخول وتفعيلها سحابياً وإلغاء الرموز القديمة نهائياً.");
   }
-
   function exportMultiSheetExcel() {
     const wb = XLSX.utils.book_new();
-
     const sheet1Rows = records.map((r, i) => ({
       "م": i + 1,
       "المستوى": r.grade,
@@ -2457,7 +2224,6 @@
     }));
     const ws1 = XLSX.utils.json_to_sheet(sheet1Rows);
     XLSX.utils.book_append_sheet(wb, ws1, "كشف التدقيق الشامل");
-
     const audMap = new Map();
     records.forEach(r => {
       const aud = (r.auditor || "غير معين").trim();
@@ -2482,7 +2248,6 @@
       }));
     const ws2 = XLSX.utils.json_to_sheet(sheet2Rows);
     XLSX.utils.book_append_sheet(wb, ws2, "ملخص المدققات والأنصبة");
-
     const deptMap = new Map();
     records.forEach(r => {
       const dept = (r.department || "غير محدد").trim();
@@ -2508,11 +2273,9 @@
       }));
     const ws3 = XLSX.utils.json_to_sheet(sheet3Rows);
     XLSX.utils.book_append_sheet(wb, ws3, "إحصائيات الأقسام");
-
     const dateStr = new Date().toISOString().slice(0, 10);
     XLSX.writeFile(wb, `AlWafa_Audit_FullReport_${dateStr}.xlsx`);
   }
-
   /* Final Committee Report & Continuous Notes */
   const FINAL_REPORT_STORAGE_KEY = "alwafa_audit_final_report_v8";
   const DEFAULT_FINAL_REPORT_DRAFT = {
@@ -2529,7 +2292,6 @@
     const savedDraft = localStorage.getItem(FINAL_REPORT_STORAGE_KEY);
     if (savedDraft) finalReportDraft = { ...DEFAULT_FINAL_REPORT_DRAFT, ...JSON.parse(savedDraft) };
   } catch (e) {}
-
   let draftSaveTimer = null;
   function debouncedSaveFinalDraft() {
     const statusEl = document.getElementById("notesSyncStatus");
@@ -2539,7 +2301,6 @@
       autoSaveFinalReportDraft();
     }, 650);
   }
-
   function getFinalReportReadiness() {
     const total = records.length;
     const unaudited = records.filter(r => !r.audited).length;
@@ -2647,7 +2408,6 @@
     await autoSaveFinalReportDraft();
     alert("تم حفظ الملاحظات والتوصيات سحابياً بنجاح! ستظهر فوراً لدى باقي عضوات اللجنة.");
   }
-
   function textLinesToHtmlList(text) {
     const lines = String(text || "")
       .split(/\r?\n/)
@@ -2656,7 +2416,6 @@
     if (lines.length === 0) return "<p style='color:#64748b;'>— لا توجد بنود مسجلة —</p>";
     return `<ul class="fr-list">${lines.map(l => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
   }
-
   async function generateAndPrintFinalReport() {
     const readiness = getFinalReportReadiness();
     if (!readiness.isReady) {
@@ -2670,7 +2429,6 @@
     const semStr = finalReportDraft.semester || "الفصل الدراسي الثاني";
     const dateRangeStr = finalReportDraft.dateRange ? ` (${escapeHtml(finalReportDraft.dateRange)})` : "";
     const includeDist = document.getElementById("frIncludeDistribution").checked;
-
     const totalFiles = records.length;
     const auditedFiles = records.filter(r => r.audited).length;
     const approvedFiles = records.filter(r => r.approved).length;
@@ -2678,7 +2436,6 @@
     const fixedMistakeRecords = records.filter(r => isMistakeType(r.auditResult) && r.errorFixed).length;
     const pendingMistakeRecords = records.filter(r => isPendingMistake(r)).length;
     const mistakePct = totalFiles > 0 ? ((totalMistakeRecords / totalFiles) * 100).toFixed(1) : "0.0";
-
     const auditorMap = new Map();
     records.forEach(r => {
       const a = (r.auditor || "").trim();
@@ -2694,7 +2451,6 @@
     const maxFiles = countsArr.length ? Math.max(...countsArr) : 0;
     const minFiles = countsArr.length ? Math.min(...countsArr) : 0;
     const avgFiles = countsArr.length ? (countsArr.reduce((s, x) => s + x, 0) / countsArr.length).toFixed(1) : "0";
-
     const deptMap = new Map();
     records.forEach(r => {
       const dept = (r.department || "غير محدد").trim();
@@ -2707,7 +2463,6 @@
         if (r.errorFixed) d.fixed += 1;
       }
     });
-
     let deptRowsHtml = "";
     let dIdx = 1;
     Array.from(deptMap.entries())
@@ -2726,7 +2481,6 @@
           </tr>
         `;
       });
-
     let attachmentHtml = "";
     if (includeDist) {
       let distRowsHtml = "";
@@ -2766,7 +2520,6 @@
         </table>
       `;
     }
-
     const reportDateFormatted = new Date().toLocaleDateString("ar-BH", { dateStyle: "full" });
     const sheetEl = document.getElementById("finalReportSheet");
     sheetEl.innerHTML = `
@@ -2819,7 +2572,6 @@
       </div>
       ${attachmentHtml}
     `;
-
     closeFinalReportModal();
     document.body.classList.add("printing-final-report");
     setTimeout(() => {
@@ -2830,6 +2582,5 @@
     }, 180);
   }
 </script>
-
 </body>
 </html>
